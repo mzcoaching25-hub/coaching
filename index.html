@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coaching</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1F2328">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coaching">
+<style>
+:root{--ink:#1F2328;--slate:#343A42;--grey:#5B6570;--panel:#F4F5F7;--line:#DDE0E4;--red:#B3202A;--gold:#F2C200;--blue:#1F4E9E;--white:#fff}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--panel);color:var(--ink);font-size:16px;line-height:1.4;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--ink);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header img.l{width:38px;height:38px}
+header img.w{height:20px;margin-right:auto}
+header button{background:none;border:1px solid #555;color:#ccc;border-radius:6px;padding:6px 10px;font-size:13px}
+main{max-width:640px;margin:0 auto;padding:12px 14px}
+.login{max-width:360px;margin:15vh auto 0;padding:0 20px;text-align:center}
+.login img{width:96px;margin-bottom:10px}.login img.w{width:240px;display:block;margin:0 auto 26px;filter:invert(1)}
+.login input{width:100%;padding:14px;border:1px solid var(--line);border-radius:8px;font-size:18px;text-align:center;margin-bottom:12px}
+.btn{display:block;width:100%;background:var(--ink);color:#fff;border:0;border-radius:8px;padding:14px;font-weight:bold}
+.btn.red{background:var(--red)}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+.err{color:var(--red);font-size:14px;min-height:20px;margin:8px 0}
+.weeks,.days{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px}
+.weeks button,.days button{flex:0 0 auto;min-width:46px;padding:8px 12px;border:1px solid var(--line);background:#fff;border-radius:8px;color:var(--grey)}
+.weeks button.cur{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
+.weeks button.on,.days button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.meta{color:var(--grey);font-size:14px;margin:0 0 8px}
+.ex{background:#fff;border:1px solid var(--line);border-radius:8px;margin:0 0 12px;overflow:hidden}
+.ex h3{margin:0;padding:10px 14px;background:var(--slate);color:#fff;font-size:17px}
+.ex h3 small{display:block;font-weight:normal;color:#aab2bb;font-size:12px}
+.body{padding:12px 14px}
+.soll{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.soll div{min-width:64px}.soll b{display:block;font-size:20px}.soll span{font-size:12px;color:var(--grey)}
+.hint{font-size:14px;color:var(--grey);margin:4px 0}
+.video{display:inline-block;margin:6px 0;color:var(--blue);font-weight:bold;font-size:14px}
+.in{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.row label{font-size:12px;color:var(--grey);width:100%}
+.row input,.row select{border:1px solid var(--line);border-radius:6px;padding:9px 6px;width:62px;text-align:center;background:#fff}
+.row input.n{flex:1;width:auto;text-align:left;padding:9px 10px}
+.row .x{color:var(--grey)}
+.day-in{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 12px}
+.scale{display:flex;gap:6px;flex-wrap:wrap}
+.scale button,.chips button{flex:1 0 44px;padding:10px;border:1px solid var(--line);background:#fff;border-radius:8px}
+.scale button.on,.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{flex:0 0 auto}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--grey);margin-top:4px}
+.q{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 10px}
+.q p{margin:0 0 8px}.q .need{color:var(--red)}
+.q textarea,.q input[type=number]{width:100%;border:1px solid var(--line);border-radius:6px;padding:10px;min-height:44px}
+.q textarea{min-height:80px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;z-index:5}
+.bar .btn{flex:1}
+.ok{text-align:center;padding:40px 10px}.ok h2{margin:0 0 8px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:9}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbzHLQLuhDVdpcqKOTpofkTchJtEfiYhoPCOBTHM8cE6Ne4hore2KqphkGLP0CafxsqB/exec';   // URL der Apps-Script-Web-App (endet auf /exec)
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S = { code: localStorage.getItem('code') || '', w: null, day: 0, view: 'plan', qs: [], ans: {}, kind: 'Woche', busy: false };
+
+async function api(action, p = {}) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, code: S.code, ...p }) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Unbekannter Fehler');
+  return j;
+}
+function toast(t) { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2400); }
+const head = () => `<header><img class="l" src="icons/logo.png" alt=""><img class="w" src="icons/wordmark-white.png" alt="Coaching"><button onclick="logout()">Abmelden</button></header>`;
+
+function logout() { localStorage.removeItem('code'); S.code = ''; S.w = null; render(); }
+
+async function login() {
+  const c = $('#code').value.trim(); if (!c) return;
+  S.code = c; $('#err').textContent = '';
+  try { await loadWeek(); localStorage.setItem('code', c); } catch (e) { S.code = ''; $('#err').textContent = e.message; }
+}
+async function loadWeek(week) {
+  S.w = await api('week', { week }); S.day = Math.min(S.day, S.w.days.length - 1); S.view = 'plan'; render();
+}
+
+function render() {
+  const a = $('#app');
+  if (!S.code || !S.w) {
+    a.innerHTML = `<div class="login"><img src="icons/logo.png" alt=""><img class="w" src="icons/wordmark-white.png" alt="Coaching">
+      <input id="code" placeholder="Zugangscode" autocapitalize="off" autocomplete="off" onkeydown="if(event.key==='Enter')login()">
+      <div class="err" id="err"></div><button class="btn" onclick="login()">Anmelden</button></div>`;
+    if (S.code) loadWeek().catch(e => { S.code = ''; render(); $('#err').textContent = e.message; });
+    return;
+  }
+  a.innerHTML = head() + '<main>' + (S.view === 'plan' ? planView() : formView()) + '</main>';
+}
+
+// ---------- Trainingswoche ----------
+function planView() {
+  const w = S.w, d = w.days[S.day];
+  let h = `<p class="meta">Hallo ${esc(w.name)} · Woche ${w.week}${w.start ? ' ab ' + esc(w.start) : ''}${w.done ? ' · abgeschlossen ✓' : ''}</p>`;
+  h += '<div class="weeks">' + [1,2,3,4,5,6,7].map(n => `<button class="${n === w.week ? 'on' : ''} ${n === w.current ? 'cur' : ''}" onclick="loadWeek(${n})">W${n}</button>`).join('') + '</div>';
+  if (!w.days.length) return h + '<p>In dieser Woche ist noch nichts geplant.</p>';
+  h += '<div class="days">' + w.days.map((x, i) => `<button class="${i === S.day ? 'on' : ''}" onclick="S.day=${i};render()">${esc(x.label)}</button>`).join('') + '</div>';
+  h += d.ex.map(exView).join('');
+  h += `<div class="day-in"><div class="row"><label>Tagesform (1 = sehr gut, 5 = sehr schlecht)</label></div><div class="scale" id="form">${[1,2,3,4,5].map(n => `<button class="${d.ex[0].form == n ? 'on' : ''}" onclick="pick(this)" data-v="${n}">${n}</button>`).join('')}</div>
+    <div class="row" style="margin-top:12px"><label>Session-RPE</label><select id="sess">${rpeOpts(d.sess)}</select></div></div>`;
+  h += `<button class="btn ghost" style="margin-bottom:10px" onclick="openForm('Woche')">${w.done ? 'Wochen-Check-in erneut senden' : 'Woche abschließen – Check-in'}</button>`;
+  if (w.week === 7 || w.finished) h += `<button class="btn ghost" onclick="openForm('Block')">Blockfeedback</button>`;
+  return h + `<div class="bar"><button class="btn red" onclick="saveDay()">Speichern</button></div>`;
+}
+const rpeOpts = v => '<option value="">–</option>' + [10,9.5,9,8.5,8,7.5,7,6.5,6,5.5,5].map(n => `<option ${String(v) === String(n) ? 'selected' : ''}>${n}</option>`).join('');
+function exView(e) {
+  const n = Math.min(12, Math.max(1, parseInt(e.sets) || 1));
+  let wt = '', reps = [];
+  const m = /^(.+?)\*(.+)$/.exec(String(e.ist || ''));
+  if (m) { wt = m[1]; reps = m[2].split('/'); }
+  const cnt = Math.max(n, reps.length);
+  return `<div class="ex" data-row="${e.row}"><h3>${esc(e.name)}<small>${esc(e.kat)}</small></h3><div class="body">
+    <div class="soll">${e.last !== '' ? `<div><b>${esc(e.last)} kg</b><span>Last${e.pct !== '' ? ' (' + Math.round(e.pct * (e.pct <= 1 ? 100 : 1)) + ' %)' : ''}</span></div>` : ''}
+      <div><b>${esc(e.sets)} × ${esc(e.reps)}</b><span>Sätze × Wdh</span></div>${e.rpe !== '' ? `<div><b>${esc(e.rpe)}</b><span>Soll-RPE</span></div>` : ''}</div>
+    ${e.h1 ? `<p class="hint">${esc(e.h1)}</p>` : ''}${e.h2 ? `<p class="hint">${esc(e.h2)}</p>` : ''}
+    ${/^https?:/i.test(String(e.video || '')) ? `<a class="video" href="${esc(e.video)}" target="_blank" rel="noopener">Video ansehen</a>` : ''}
+    <div class="in"><div class="row"><label>Ist: Gewicht (kg) × Wiederholungen je Satz</label>
+      <input class="w" inputmode="decimal" placeholder="kg" value="${esc(wt)}"><span class="x">×</span>
+      ${Array.from({length: cnt}, (_, i) => `<input class="r" inputmode="numeric" placeholder="${esc(e.reps)}" value="${esc(reps[i] ?? '')}">`).join('')}</div>
+      <div class="row"><label>Ist-RPE (letzter Satz)</label><select class="irpe">${rpeOpts(e.irpe)}</select></div>
+      <div class="row"><input class="n note" placeholder="Notiz zur Übung" value="${esc(e.note)}"></div></div></div></div>`;
+}
+function pick(b) { [...b.parentNode.children].forEach(x => x.classList.remove('on')); b.classList.add('on'); }
+async function saveDay() {
+  const d = S.w.days[S.day], entries = [];
+  document.querySelectorAll('.ex').forEach(el => {
+    const wt = el.querySelector('.w').value.trim().replace(',', '.'), rs = [...el.querySelectorAll('.r')].map(i => i.value.trim()).filter(Boolean);
+    entries.push({ row: Number(el.dataset.row), ist: wt && rs.length ? wt + '*' + rs.join('/') : '', irpe: el.querySelector('.irpe').value, note: el.querySelector('.note').value });
+  });
+  const f = document.querySelector('#form .on');
+  try {
+    await api('save', { week: S.w.week, entries, days: [{ formRow: d.ex[0].row, form: f ? f.dataset.v : '', hdrRow: d.hdrRow, sess: $('#sess').value }] });
+    d.ex.forEach((e, i) => { e.ist = entries[i].ist; e.irpe = entries[i].irpe; e.note = entries[i].note; }); d.ex[0].form = f ? f.dataset.v : d.ex[0].form;
+    toast('Gespeichert ✓');
+  } catch (e) { toast(e.message); }
+}
+
+// ---------- Check-in / Blockfeedback ----------
+async function openForm(kind) {
+  try { S.kind = kind; S.qs = (await api('questions', { kind })).questions; S.ans = {}; S.view = 'form'; render(); scrollTo(0, 0); }
+  catch (e) { toast(e.message); }
+}
+const vis = q => { if (!q.parent) return true; const p = S.qs.find(x => x.id === q.parent); return !!p && vis(p) && String(S.ans[q.parent]) === q.when; };
+function formView() {
+  let h = `<p class="meta">${S.kind === 'Woche' ? 'Wochen-Check-in · Woche ' + S.w.week : 'Blockfeedback'}</p>`;
+  h += S.qs.filter(vis).map(q => `<div class="q"><p>${esc(q.text)}${q.req ? ' <span class="need">*</span>' : ''}</p>${qInput(q)}</div>`).join('');
+  return h + `<div class="bar"><button class="btn ghost" onclick="S.view='plan';render()">Zurück</button><button class="btn red" onclick="sendForm()">Absenden</button></div>`;
+}
+function qInput(q) {
+  const v = S.ans[q.id] ?? '', id = esc(q.id);
+  if (q.type === 'text') return `<textarea oninput="S.ans['${id}']=this.value">${esc(v)}</textarea>`;
+  if (q.type === 'zahl') return `<input type="number" inputmode="decimal" step="any" value="${esc(v)}" oninput="S.ans['${id}']=this.value">`;
+  if (q.type === 'jn' || q.type === 'auswahl') return `<div class="chips">${(q.type === 'jn' ? ['Ja', 'Nein'] : q.opts).map(o => `<button class="${v === o ? 'on' : ''}" onclick="ans('${id}',this.textContent)">${esc(o)}</button>`).join('')}</div>`;
+  const n = q.type === 'skala10' ? 10 : 5;
+  return `<div class="scale">${Array.from({length: n}, (_, i) => `<button class="${String(v) === String(i + 1) ? 'on' : ''}" onclick="ans('${id}','${i + 1}')">${i + 1}</button>`).join('')}</div>` +
+    (q.opts.length > 1 ? `<div class="ends"><span>${esc(q.opts[0])}</span><span>${esc(q.opts[1])}</span></div>` : '');
+}
+function ans(id, v) { S.ans[id] = v; const y = scrollY; render(); scrollTo(0, y); }
+async function sendForm() {
+  const miss = S.qs.filter(vis).find(q => q.req && String(S.ans[q.id] ?? '').trim() === '');
+  if (miss) return toast('Bitte alle Pflichtfragen (*) beantworten.');
+  try {
+    await api('feedback', { kind: S.kind, week: S.w.week, answers: S.ans });
+    $('main').innerHTML = `<div class="ok"><h2>Danke!</h2><p>${S.kind === 'Woche' ? 'Dein Check-in ist angekommen. Die Woche ist abgeschlossen.' : 'Dein Blockfeedback ist angekommen.'}</p><button class="btn" onclick="loadWeek(${S.w.week})">Zum Trainingsplan</button></div>`;
+    document.querySelector('.bar')?.remove();
+  } catch (e) { toast(e.message); }
+}
+
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>

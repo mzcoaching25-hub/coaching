@@ -132,6 +132,18 @@ main.busy{opacity:.45;pointer-events:none;transition:opacity .15s}
 .login .hintt{margin:18px 0 0;color:var(--mist);font-size:13px}
 .err{min-height:22px;margin:4px 0 8px;color:#FF8A8F;font-size:14px}
 .empty{background:#fff;border:1px dashed var(--line);border-radius:8px;padding:28px 16px;text-align:center;color:var(--steel)}
+.consent .box{text-align:left;max-width:400px}
+.consent h1{margin:0 0 10px;font-size:26px;letter-spacing:-.4px}
+.consent p{margin:0 0 14px;color:var(--mist);font-size:15px}
+.consent .l{width:64px;height:64px;margin:0 0 18px}
+.consent a,.legal a{color:var(--gold);font-weight:700}
+.chk{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;padding:14px;border:1px solid #4A515A;border-radius:8px;background:var(--slate);font-size:15px;line-height:1.4;color:#fff}
+.chk input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--red)}
+.consent .btn[disabled]{opacity:.4}
+.consent .btn.out{background:none;border:1px solid #4A515A;color:var(--mist);margin-top:10px}
+.legal{margin:18px 0 0;text-align:center;font-size:13px;color:var(--steel)}
+.legal a{color:var(--blue)}
+.login .hintt a{color:var(--gold)}
 .toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:700;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw;text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -170,6 +182,7 @@ async function login() {
 }
 async function loadWeek(week) {
   S.w = await api('week', { week });
+  if (S.w.consentNeeded) { S.view = 'consent'; render(); scrollTo(0, 0); return; }
   const i = S.w.days.findIndex(d => d.ex.some(e => !String(e.ist).trim()));   // erster Tag mit offenen Übungen
   S.day = i < 0 ? 0 : i; S.view = 'plan'; render(); scrollTo(0, 0);
 }
@@ -181,12 +194,32 @@ function render() {
     a.innerHTML = `<div class="login"><div class="box"><img class="l" src="icons/logo.png" alt=""><img class="w" src="icons/wordmark-white.png" alt="Coaching">
       <input id="code" placeholder="Zugangscode" aria-label="Zugangscode" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')login()">
       <div class="err" id="err" role="alert"></div><button class="btn" onclick="login()">Anmelden</button>
-      <p class="hintt">Den Zugangscode bekommst du von deinem Coach.</p></div></div>`;
+      <p class="hintt">Den Zugangscode bekommst du von deinem Coach.<br><a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></p></div></div>`;
     if (S.code) loadWeek().catch(e => { S.code = ''; render(); $('#err').textContent = e.message; });
     return;
   }
+  if (S.w.consentNeeded) { a.innerHTML = consentView(); return; }
   a.innerHTML = topbar() + (S.view === 'plan' ? planView() : formView());
   if (S.view === 'plan') mark();
+}
+
+// ---------- Einwilligung ----------
+function consentView() {
+  return `<div class="login consent"><div class="box"><img class="l" src="icons/logo.png" alt="">
+    <h1>Bevor du startest</h1>
+    <p>Hallo ${esc(S.w.name)}. In dieser App trägst du Trainingsdaten und wöchentliche Check-ins ein, die dein Coach sieht. Dazu gehören auch Gesundheitsdaten, zum Beispiel Schmerzen, Bewegungseinschränkungen und Körpergewicht.</p>
+    <p><a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung lesen</a></p>
+    <label class="chk"><input type="checkbox" id="c1" onchange="consentUpd()"><span>Ich habe die Datenschutzerklärung gelesen.</span></label>
+    <label class="chk"><input type="checkbox" id="c2" onchange="consentUpd()"><span>Ich willige ausdrücklich ein, dass mein Coach meine Gesundheitsdaten (z. B. Schmerzen, Bewegungseinschränkungen, Körpergewicht, Regeneration) zur Trainingsplanung verarbeitet. Ich kann das jederzeit widerrufen.</span></label>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn" id="cbtn" disabled onclick="giveConsent()">Zustimmen und starten</button>
+    <button class="btn out" onclick="logout()">Abbrechen</button></div></div>`;
+}
+function consentUpd() { $('#cbtn').disabled = !($('#c1').checked && $('#c2').checked); }
+async function giveConsent() {
+  const b = $('#cbtn'); b.disabled = true; b.textContent = 'Speichert …';
+  try { await api('consent', { privacy: true, health: true }); await loadWeek(); }
+  catch (e) { $('#err').textContent = e.message; b.textContent = 'Zustimmen und starten'; consentUpd(); }
 }
 
 // ---------- Trainingswoche ----------
@@ -203,7 +236,8 @@ function planView() {
     <h4 style="margin-top:18px">Session-RPE für den ganzen Tag</h4>${chips('sess', d.sess)}</div>`;
   h += `<div class="finish"><button class="btn ghost" onclick="openForm('Woche')">${w.done ? 'Check-in erneut senden' : 'Woche abschließen'}</button>
     <p>${w.done ? 'Dein Check-in ist angekommen.' : 'Wenn du alle Einheiten dieser Woche gemacht hast, folgt ein kurzer Check-in für deinen Coach.'}</p>
-    ${w.week === 7 || w.finished ? '<button class="btn ghost" onclick="openForm(\'Block\')">Blockfeedback geben</button>' : ''}</div></main>
+    ${w.week === 7 || w.finished ? '<button class="btn ghost" onclick="openForm(\'Block\')">Blockfeedback geben</button>' : ''}</div>
+    <p class="legal"><a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></p></main>
     <div class="bar"><div class="wrap"><div class="pg"><span id="prog"></span><i><b id="fill"></b></i></div><button class="btn red" id="savebtn" onclick="saveDay()">Speichern</button></div></div>`;
   return h;
 }

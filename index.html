@@ -144,6 +144,11 @@ main.busy{opacity:.45;pointer-events:none;transition:opacity .15s}
 .legal{margin:18px 0 0;text-align:center;font-size:13px;color:var(--steel)}
 .legal a{color:var(--blue)}
 .login .hintt a{color:var(--gold)}
+.netbar{background:var(--gold);color:var(--ink);font-size:13px;font-weight:700}
+.netbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;padding-bottom:8px}
+.netbar button{flex:none;border:1px solid var(--ink);background:none;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;min-height:34px}
+.login .offl{margin:0 0 20px;color:var(--mist);font-size:15px}
+.login .btn.out{background:none;border:1px solid #4A515A;color:var(--mist);margin-top:10px}
 .toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:700;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw;text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -154,7 +159,7 @@ main.busy{opacity:.45;pointer-events:none;transition:opacity .15s}
 const API = 'https://script.google.com/macros/s/AKfycbzHLQLuhDVdpcqKOTpofkTchJtEfiYhoPCOBTHM8cE6Ne4hore2KqphkGLP0CafxsqB/exec';   // URL der Apps-Script-Web-App (endet auf /exec)
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S = { code: localStorage.getItem('code') || '', w: null, day: 0, view: 'plan', qs: [], ans: {}, kind: 'Woche' };
+const S = { code: localStorage.getItem('code') || '', w: null, day: 0, view: 'plan', qs: [], ans: {}, kind: 'Woche', offline: false, dirty: false, t: 0, loadErr: '', loading: false };
 const RPES = [10, 9.5, 9, 8.5, 8, 7.5, 7, 6.5, 6, 5.5];
 const ANGLES = { 'seitlich': 'von der Seite', 'frontal': 'von vorne', 'seite&hinten': 'von der Seite und von hinten', 'hinten': 'von hinten' };
 const MAIN = /^(EQ )?(Kniebeugen|Bankdrücken|Kreuzheben)$/i;
@@ -165,42 +170,171 @@ const IC = {
   okBig: '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 };
 
-async function api(action, p = {}) {
-  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, code: S.code, ...p }) });
-  const j = await r.json();
+// ---------- Offline: lokaler Speicher, Warteschlange, Synchronisation ----------
+const hsh = s => { let h = 5381; for (const c of String(s)) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
+const kk = k => 'cw_' + hsh(S.code) + '_' + k;                 // Schlüssel je Zugangscode, nie im Klartext
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+const qk = () => kk('q');
+const queue = () => LS.get(qk(), []);
+const readCache = n => { const c = n ? LS.get(kk('w' + n), null) : null; return c && c.w && c.w.days ? c : null; };
+const cacheWeek = () => { if (S.w && S.w.days) LS.set(kk('w' + S.w.week), { t: S.t || Date.now(), w: S.w }); };
+function clearLocal() { try { Object.keys(localStorage).filter(k => k.startsWith('cw_')).forEach(k => localStorage.removeItem(k)); } catch (e) {} }
+const fmtT = t => new Date(t).toLocaleString('de-AT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+async function api(action, p = {}, ms = 25000) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms);
+  let j;
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, code: S.code, ...p }), signal: ctl.signal });
+    j = await r.json();
+  } catch (e) {
+    const er = new Error(e && e.name === 'AbortError' ? 'Der Server antwortet nicht.' : 'Keine Internetverbindung.');
+    er.net = true; if (!S.offline) { S.offline = true; updateNet(); } throw er;
+  } finally { clearTimeout(timer); }
+  if (S.offline) { S.offline = false; updateNet(); }
   if (!j.ok) throw new Error(j.error || 'Unbekannter Fehler');
   return j;
 }
-function toast(t) { const e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2600); }
+
+function enqueue(k, p) {
+  const q = queue().filter(i => i.k !== k); q.push({ id: Date.now() + '-' + Math.random(), k, p, n: 0 });
+  return LS.set(qk(), q);
+}
+const qDel = id => LS.set(qk(), queue().filter(i => i.id !== id));
+const qUpd = it => LS.set(qk(), queue().map(i => i.id === it.id ? it : i));
+
+// Eigene, noch nicht gesendete Eingaben über Serverdaten legen (damit nichts "zurückspringt")
+function applyQueue(w) {
+  queue().forEach(it => {
+    const p = it.p; if (!p || p.week !== w.week) return;
+    (p.entries || []).forEach(en => w.days.forEach(d => d.ex.forEach(e => { if (Number(e.row) === en.row) { e.ist = en.ist; e.irpe = en.irpe; e.note = en.note; } })));
+    (p.days || []).forEach(x => { const d = w.days.find(y => y.hdrRow === x.hdrRow); if (d) { d.sess = x.sess; if (d.ex[0]) d.ex[0].form = x.form; } });
+  });
+}
+
+let syncP = null;
+function sync() { if (!syncP) syncP = doSync().finally(() => { syncP = null; updateNet(); }); return syncP; }
+async function doSync() {
+  const code = S.code, skip = new Set(); let err = null;
+  for (;;) {
+    if (!code || S.code !== code) break;
+    const it = queue().find(i => !skip.has(i.id)); if (!it) break;
+    try { await api('save', it.p, 15000); qDel(it.id); }
+    catch (e) {
+      if (e.net) break;                                              // kein Netz: später erneut
+      err = e.message;
+      if (/Zugangscode|Fehlversuche|Einwilligung/i.test(e.message)) break;
+      skip.add(it.id); it.n = (it.n || 0) + 1;
+      if (it.n >= 5) { qDel(it.id); toast('Ein Eintrag konnte nicht gesendet werden: ' + e.message); } else qUpd(it);
+    }
+  }
+  return err;
+}
+
+function updateNet() {
+  const el = $('#net'); if (!el) return;
+  const n = S.code ? queue().length : 0;
+  if (!S.offline && !n) { el.innerHTML = ''; return; }
+  const t = [];
+  if (S.offline) t.push('Keine Verbindung' + (S.t ? ' · Stand ' + fmtT(S.t) : ''));
+  if (n) t.push(n + (n === 1 ? ' Tag' : ' Tage') + ' noch nicht gesendet');
+  el.innerHTML = `<div class="netbar" role="status"><div class="wrap"><span>${esc(t.join(' · '))}</span><button onclick="retry()">${S.offline ? 'Erneut verbinden' : 'Jetzt senden'}</button></div></div>`;
+}
+async function retry() {
+  const b = document.querySelector('.netbar button'); if (b) { b.disabled = true; b.textContent = '…'; }
+  await sync(); await refresh();
+  if (S.offline) toast('Noch keine Verbindung.');
+  updateNet();
+}
+// Aktuelle Woche still neu laden, ohne getippte Eingaben zu überschreiben
+async function refresh() {
+  if (!S.code || !S.w) return;
+  let w; try { w = await api('week', { week: S.w.week }, 15000); } catch (e) { return; }
+  if (w.consentNeeded || !S.code) return;
+  applyQueue(w);
+  if (S.view !== 'plan' || S.dirty) { LS.set(kk('w' + w.week), { t: Date.now(), w }); return; }
+  S.w = w; S.t = Date.now(); cacheWeek();
+  S.day = Math.max(0, Math.min(S.day, w.days.length - 1));
+  const y = scrollY; render(); scrollTo(0, y);
+}
+// Die nächsten Wochen im Hintergrund laden, damit sie auch ohne Netz da sind
+async function prefetch() {
+  if (S.pf) return; S.pf = true; const code = S.code;
+  try {
+    const cur = S.w.current || S.w.week;
+    for (const n of [cur, cur + 1, cur - 1]) {
+      if (n < 1 || n > 7 || n === S.w.week) continue;
+      const c = readCache(n); if (c && Date.now() - c.t < 6 * 3600e3) continue;
+      const w = await api('week', { week: n }, 15000);
+      if (w.consentNeeded || !S.code || S.code !== code) return;
+      applyQueue(w); LS.set(kk('w' + n), { t: Date.now(), w });
+    }
+  } catch (e) {} finally { S.pf = false; }
+}
+
+function toast(t) { const e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 3200); }
 const topbar = () => `<div class="top"><div class="wrap"><img class="l" src="icons/logo.png" alt=""><img class="w" src="icons/wordmark-white.png" alt="Coaching"><button onclick="logout()">Abmelden</button></div></div>`;
 
-function logout() { localStorage.removeItem('code'); S.code = ''; S.w = null; render(); }
+async function logout() {
+  if (S.code && queue().length) await sync();
+  const n = S.code ? queue().length : 0;
+  if (n && !confirm(n + (n === 1 ? ' Eintrag ist' : ' Einträge sind') + ' noch nicht gesendet und gehen beim Abmelden verloren. Trotzdem abmelden?')) return;
+  clearLocal(); localStorage.removeItem('code'); S.code = ''; S.w = null; S.offline = false; S.loadErr = ''; S.dirty = false; render();
+}
 async function login() {
   const c = $('#code').value.trim(); if (!c) return;
-  S.code = c; $('#err').textContent = '';
+  S.code = c; S.offline = false; $('#err').textContent = '';
   try { await loadWeek(); localStorage.setItem('code', c); } catch (e) { S.code = ''; $('#err').textContent = e.message; }
 }
 async function loadWeek(week) {
-  S.w = await api('week', { week });
-  if (S.w.consentNeeded) { S.view = 'consent'; render(); scrollTo(0, 0); return; }
+  const last = LS.get(kk('last'), 0);
+  let w, t = Date.now(), cached = false;
+  try { w = await api('week', { week }, readCache(week || last) ? 8000 : 25000); }
+  catch (e) {
+    const c = e.net ? readCache(week || last) : null;
+    if (!c) { if (e.net) e.message = week ? 'Diese Woche ist ohne Internet nicht gespeichert.' : 'Keine Internetverbindung.'; throw e; }
+    w = c.w; t = c.t; cached = true;
+  }
+  S.w = w; S.t = t;
+  if (w.consentNeeded) { S.view = 'consent'; render(); scrollTo(0, 0); return; }
+  applyQueue(S.w);
+  LS.set(kk('last'), S.w.week); if (!cached) cacheWeek();
   const i = S.w.days.findIndex(d => d.ex.some(e => !String(e.ist).trim()));   // erster Tag mit offenen Übungen
-  S.day = i < 0 ? 0 : i; S.view = 'plan'; render(); scrollTo(0, 0);
+  S.day = i < 0 ? 0 : i; S.view = 'plan'; S.dirty = false; render(); scrollTo(0, 0);
+  if (!cached) { if (queue().length) sync(); prefetch(); }
 }
 function go(n) { const m = $('main'); if (m) m.classList.add('busy'); loadWeek(n).catch(e => { if (m) m.classList.remove('busy'); toast(e.message); }); }
 
+function offlineView() {
+  return `<div class="login"><div class="box"><img class="l" src="icons/logo.png" alt=""><img class="w" src="icons/wordmark-white.png" alt="Coaching">
+    <p class="offl">${esc(S.loadErr)}<br>Beim ersten Öffnen braucht die App Internet, um deinen Plan zu laden. Danach funktioniert sie auch ohne Netz.</p>
+    <button class="btn" onclick="S.loadErr='';render()">Erneut versuchen</button><button class="btn out" onclick="logout()">Abmelden</button></div></div>`;
+}
 function render() {
   const a = $('#app');
   if (!S.code || !S.w) {
+    if (S.code && S.loadErr) { a.innerHTML = offlineView(); return; }
     a.innerHTML = `<div class="login"><div class="box"><img class="l" src="icons/logo.png" alt=""><img class="w" src="icons/wordmark-white.png" alt="Coaching">
       <input id="code" placeholder="Zugangscode" aria-label="Zugangscode" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')login()">
       <div class="err" id="err" role="alert"></div><button class="btn" onclick="login()">Anmelden</button>
       <p class="hintt">Den Zugangscode bekommst du von deinem Coach.<br><a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></p></div></div>`;
-    if (S.code) loadWeek().catch(e => { S.code = ''; render(); $('#err').textContent = e.message; });
+    if (S.code && !S.loading) {
+      S.loading = true;
+      loadWeek().catch(e => {
+        if (e.net) { S.loadErr = e.message; render(); return; }
+        if (/Zugangscode ungültig/.test(e.message)) { clearLocal(); localStorage.removeItem('code'); }
+        S.code = ''; render(); $('#err').textContent = e.message;
+      }).finally(() => { S.loading = false; });
+    }
     return;
   }
   if (S.w.consentNeeded) { a.innerHTML = consentView(); return; }
-  a.innerHTML = topbar() + (S.view === 'plan' ? planView() : formView());
+  a.innerHTML = topbar() + '<div id="net"></div>' + (S.view === 'plan' ? planView() : formView());
   if (S.view === 'plan') mark();
+  updateNet();
 }
 
 // ---------- Einwilligung ----------
@@ -244,8 +378,9 @@ function planView() {
 function chips(kind, val, soll) {
   return `<div class="chips rpe" data-k="${kind}" role="group">${RPES.map(n => `<button type="button" class="${String(val) === String(n) ? 'on' : ''} ${soll !== undefined && soll !== '' && String(soll) === String(n) ? 'soll' : ''}" data-v="${n}" onclick="tog(this)">${n}</button>`).join('')}</div>`;
 }
-function tog(b) { const on = b.classList.contains('on'); [...b.parentNode.children].forEach(x => x.classList.remove('on')); if (!on) b.classList.add('on'); }
-function pick(b) { [...b.parentNode.children].forEach(x => x.classList.remove('on')); b.classList.add('on'); }
+function dirty() { S.dirty = true; mark(); }
+function tog(b) { S.dirty = true; const on = b.classList.contains('on'); [...b.parentNode.children].forEach(x => x.classList.remove('on')); if (!on) b.classList.add('on'); }
+function pick(b) { S.dirty = true; [...b.parentNode.children].forEach(x => x.classList.remove('on')); b.classList.add('on'); }
 const angleText = a => { const k = String(a || '').trim().toLowerCase(); return k ? (ANGLES[k] || k) : ''; };
 
 function exView(e) {
@@ -268,10 +403,10 @@ function exView(e) {
       ${ang ? `<div class="cam">${IC.cam}<span>Bitte filmen: ${esc(ang)}</span></div>` : ''}
       ${links.length ? `<div class="links">${links.map(l => `<a class="lnk" href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)} ${IC.ext}</a>`).join('')}</div>` : ''}
       <div class="in">
-        <div class="fields"><label class="kg"><span class="lbl">Gewicht (kg)</span><input class="inp w" inputmode="decimal" placeholder="kg" value="${esc(wt)}" oninput="mark()"></label>
-          <div class="reps"><span class="lbl">Wiederholungen je Satz</span><div class="rr">${Array.from({length: cnt}, (_, i) => `<input class="inp r" inputmode="numeric" aria-label="Satz ${i + 1}" placeholder="${esc(String(e.reps).split('-')[0])}" value="${esc(reps[i] ?? '')}" oninput="mark()">`).join('')}</div></div></div>
+        <div class="fields"><label class="kg"><span class="lbl">Gewicht (kg)</span><input class="inp w" inputmode="decimal" placeholder="kg" value="${esc(wt)}" oninput="dirty()"></label>
+          <div class="reps"><span class="lbl">Wiederholungen je Satz</span><div class="rr">${Array.from({length: cnt}, (_, i) => `<input class="inp r" inputmode="numeric" aria-label="Satz ${i + 1}" placeholder="${esc(String(e.reps).split('-')[0])}" value="${esc(reps[i] ?? '')}" oninput="dirty()">`).join('')}</div></div></div>
         <span class="lbl">Ist-RPE des letzten Satzes</span>${chips('irpe', e.irpe, e.rpe)}
-        <input class="note" placeholder="Notiz zur Übung" aria-label="Notiz zur Übung" value="${esc(e.note)}">
+        <input class="note" placeholder="Notiz zur Übung" aria-label="Notiz zur Übung" value="${esc(e.note)}" oninput="S.dirty=true">
       </div></div></article>`;
 }
 function mark() {
@@ -291,20 +426,25 @@ async function saveDay() {
     entries.push({ row: Number(el.dataset.row), ist: wt && rs.length ? wt + '*' + rs.join('/') : '', irpe: r ? r.dataset.v : '', note: el.querySelector('.note').value });
   });
   const f = document.querySelector('#form .on'), s = document.querySelector('[data-k=sess] .on');
+  const payload = { week: S.w.week, entries, days: [{ formRow: d.ex[0].row, form: f ? f.dataset.v : '', hdrRow: d.hdrRow, sess: s ? s.dataset.v : '' }] };
   btn.disabled = true; btn.textContent = 'Speichert …';
-  try {
-    await api('save', { week: S.w.week, entries, days: [{ formRow: d.ex[0].row, form: f ? f.dataset.v : '', hdrRow: d.hdrRow, sess: s ? s.dataset.v : '' }] });
-    d.ex.forEach((e, i) => { e.ist = entries[i].ist; e.irpe = entries[i].irpe; e.note = entries[i].note; });
-    d.ex[0].form = f ? f.dataset.v : d.ex[0].form; d.sess = s ? s.dataset.v : d.sess;
-    toast('Gespeichert');
-  } catch (e) { toast(e.message); }
-  btn.disabled = false; btn.textContent = 'Speichern';
+  // Erst lokal übernehmen, dann senden. Ohne Netz bleibt der Eintrag in der Warteschlange.
+  d.ex.forEach((e, i) => { e.ist = entries[i].ist; e.irpe = entries[i].irpe; e.note = entries[i].note; });
+  d.ex[0].form = f ? f.dataset.v : d.ex[0].form; d.sess = s ? s.dataset.v : d.sess; S.dirty = false;
+  cacheWeek();
+  if (!enqueue('w' + S.w.week + ':' + d.hdrRow, payload)) {          // Gerätespeicher nicht nutzbar: direkt senden wie bisher
+    try { await api('save', payload, 15000); toast('Gespeichert'); } catch (e) { toast(e.net ? 'Keine Verbindung. Bitte später erneut speichern.' : e.message); }
+  } else {
+    const err = await sync(), open = queue().some(i => i.k === 'w' + S.w.week + ':' + d.hdrRow);
+    toast(!open ? 'Gespeichert' : err && !S.offline ? 'Nicht gespeichert: ' + err + ' Wir versuchen es erneut.' : S.offline ? 'Offline gespeichert. Wird gesendet, sobald du Netz hast.' : 'Gespeichert. Wird gleich gesendet.');
+  }
+  btn.disabled = false; btn.textContent = 'Speichern'; updateNet();
 }
 
 // ---------- Check-in / Blockfeedback ----------
 async function openForm(kind) {
   try { S.kind = kind; S.qs = (await api('questions', { kind })).questions; S.ans = {}; S.view = 'form'; render(); scrollTo(0, 0); }
-  catch (e) { toast(e.message); }
+  catch (e) { toast(e.net ? 'Der Check-in braucht eine Internetverbindung.' : e.message); }
 }
 const vis = q => { if (!q.parent) return true; const p = S.qs.find(x => x.id === q.parent); return !!p && vis(p) && String(S.ans[q.parent]) === q.when; };
 function formView() {
@@ -328,10 +468,13 @@ async function sendForm() {
   try {
     await api('feedback', { kind: S.kind, week: S.w.week, answers: S.ans });
     $('#app').innerHTML = topbar() + `<main><div class="ok"><div class="circle">${IC.okBig}</div><h2>Danke!</h2><p>${S.kind === 'Woche' ? 'Dein Check-in ist angekommen. Die Woche ist abgeschlossen.' : 'Dein Blockfeedback ist angekommen.'}</p><button class="btn" onclick="go(${S.w.week})">Zum Trainingsplan</button></div></main>`;
-  } catch (e) { toast(e.message); }
+  } catch (e) { toast(e.net ? 'Keine Verbindung. Deine Antworten bleiben stehen, bitte erneut absenden.' : e.message); }
 }
 
 render();
+addEventListener('online', () => { if (!S.code || !S.w) return; const was = S.offline; sync().then(() => { if (was || S.offline) refresh(); }); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || !S.code || !S.w) return; if (queue().length) sync(); else if (S.offline) refresh(); });
+setInterval(() => { if (S.code && S.w && document.visibilityState === 'visible' && queue().length) sync(); }, 30000);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body>

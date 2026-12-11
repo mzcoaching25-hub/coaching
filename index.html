@@ -79,6 +79,7 @@ async function api(action, p = {}) {
 function toast(t) { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2400); }
 const head = () => `<header><img class="l" src="icons/logo.png" alt=""><img class="w" src="icons/wordmark-white.png" alt="Coaching"><button onclick="logout()">Abmelden</button></header>`;
 
+function go(n) { loadWeek(n).catch(e => toast(e.message)); }
 function logout() { localStorage.removeItem('code'); S.code = ''; S.w = null; render(); }
 
 async function login() {
@@ -87,7 +88,7 @@ async function login() {
   try { await loadWeek(); localStorage.setItem('code', c); } catch (e) { S.code = ''; $('#err').textContent = e.message; }
 }
 async function loadWeek(week) {
-  S.w = await api('week', { week }); S.day = Math.min(S.day, S.w.days.length - 1); S.view = 'plan'; render();
+  S.w = await api('week', { week }); S.day = Math.max(0, Math.min(S.day, S.w.days.length - 1)); S.view = 'plan'; render();
 }
 
 function render() {
@@ -106,7 +107,7 @@ function render() {
 function planView() {
   const w = S.w, d = w.days[S.day];
   let h = `<p class="meta">Hallo ${esc(w.name)} · Woche ${w.week}${w.start ? ' ab ' + esc(w.start) : ''}${w.done ? ' · abgeschlossen ✓' : ''}</p>`;
-  h += '<div class="weeks">' + [1,2,3,4,5,6,7].map(n => `<button class="${n === w.week ? 'on' : ''} ${n === w.current ? 'cur' : ''}" onclick="loadWeek(${n})">W${n}</button>`).join('') + '</div>';
+  h += '<div class="weeks">' + [1,2,3,4,5,6,7].map(n => `<button class="${n === w.week ? 'on' : ''} ${n === w.current ? 'cur' : ''}" onclick="go(${n})">W${n}</button>`).join('') + '</div>';
   if (!w.days.length) return h + '<p>In dieser Woche ist noch nichts geplant.</p>';
   h += '<div class="days">' + w.days.map((x, i) => `<button class="${i === S.day ? 'on' : ''}" onclick="S.day=${i};render()">${esc(x.label)}</button>`).join('') + '</div>';
   h += d.ex.map(exView).join('');
@@ -175,7 +176,7 @@ async function sendForm() {
   if (miss) return toast('Bitte alle Pflichtfragen (*) beantworten.');
   try {
     await api('feedback', { kind: S.kind, week: S.w.week, answers: S.ans });
-    $('main').innerHTML = `<div class="ok"><h2>Danke!</h2><p>${S.kind === 'Woche' ? 'Dein Check-in ist angekommen. Die Woche ist abgeschlossen.' : 'Dein Blockfeedback ist angekommen.'}</p><button class="btn" onclick="loadWeek(${S.w.week})">Zum Trainingsplan</button></div>`;
+    $('main').innerHTML = `<div class="ok"><h2>Danke!</h2><p>${S.kind === 'Woche' ? 'Dein Check-in ist angekommen. Die Woche ist abgeschlossen.' : 'Dein Blockfeedback ist angekommen.'}</p><button class="btn" onclick="go(${S.w.week})">Zum Trainingsplan</button></div>`;
     document.querySelector('.bar')?.remove();
   } catch (e) { toast(e.message); }
 }

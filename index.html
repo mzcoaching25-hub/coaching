@@ -7,9 +7,22 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#1F2328">
+<meta name="theme-color" content="#0A0C0E" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Coaching">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1242x2208.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--ink:#1F2328;--slate:#343A42;--steel:#5B6570;--mist:#AAB2BB;--panel:#F4F5F7;--line:#E1E4E8;--red:#B3202A;--gold:#F2C200;--blue:#1F4E9E;--green:#2E7D4F;--input:#FFF8E1;--input-line:#E6D79A;--tb:56px}
@@ -149,6 +162,45 @@ main.busy{opacity:.45;pointer-events:none;transition:opacity .15s}
 .netbar button{flex:none;border:1px solid var(--ink);background:none;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;min-height:34px}
 .login .offl{margin:0 0 20px;color:var(--mist);font-size:15px}
 .login .btn.out{background:none;border:1px solid #4A515A;color:var(--mist);margin-top:10px}
+.days button .ck{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--green);color:#fff;margin-right:6px;vertical-align:-3px}
+.days button.done{color:var(--ink)}.days button.on.done{color:#fff}
+.sec{margin:14px 0 8px;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--steel);font-weight:700;display:flex;align-items:center;gap:10px}
+.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.chips.rpe button.on.high{background:#D96C00;border-color:#D96C00;color:#fff}
+.hinttxt{margin:4px 0 0;color:#B35500;font-size:12px;font-weight:700}
+.lnkbtn{background:none;border:0;padding:12px 0 6px;color:var(--blue);font-weight:700;font-size:14px;text-decoration:underline;min-height:44px}
+.sets{margin-bottom:2px}.srow{display:grid;grid-template-columns:58px 1fr 16px 1fr;gap:8px;align-items:center;margin-bottom:8px}
+.srow .sn{color:var(--steel);font-size:13px}.srow .x{color:var(--steel);text-align:center}
+.step{padding:10px 0 0}.step .cnt{margin:0;color:var(--steel);font-size:13px;font-weight:700}
+.step .meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:8px 0 22px}.step .meter b{display:block;height:100%;background:var(--red);border-radius:3px;transition:width .25s}
+.step h3{margin:0 0 22px;font-size:24px;line-height:1.25;letter-spacing:-.3px}.step .need{color:var(--red)}
+.step textarea,.step input[type=number]{width:100%;border:1px solid var(--input-line);background:var(--input);color:var(--blue);border-radius:6px;padding:12px;font-size:16px}
+.step textarea{min-height:140px;resize:vertical}
+.step .scale{gap:8px}.step .scale button{height:62px;font-size:20px}
+.step .chips.wrapchips button{height:52px}
+@media (prefers-color-scheme:dark){
+:root{--panel:#0F1114;--line:#2B3138;--steel:#9AA3AD}
+body{color:#E8EBEE}
+.top,.hero,.fhead{background:#0A0C0E}
+.ex,.card,.q,.empty{background:#1A1D21;border-color:#2B3138}
+.ex-h h3{color:#fff}.tick{border-color:#2B3138}
+.slab{background:#24282D}
+.days button{background:#1A1D21;color:#9AA3AD;border-color:#2B3138}
+.days button.done{color:#E8EBEE}
+.days button.on,.days button.on.done{background:#fff;color:#1F2328;border-color:#fff}
+.chips button,.scale button{background:#1A1D21;border-color:#2B3138;color:#9AA3AD}
+.chips button.on,.scale button.on{background:#fff;border-color:#fff;color:#1F2328}
+.chips button.soll{border-color:#9AA3AD;color:#E8EBEE}
+.inp,.note,.q textarea,.q input[type=number],.step textarea,.step input[type=number]{background:#2A2616;border-color:#5A5028;color:#8DB4FF}
+.inp::placeholder,.note::placeholder{color:#8A7F4E}
+.cam{border-color:#2B3138;border-left-color:var(--gold);color:#E8EBEE}
+.hint,.legal,.finish p,.ok p,.srow .sn{color:#9AA3AD}
+.lnk{background:transparent;color:#8DB4FF;border-color:#8DB4FF}.lnkbtn{color:#8DB4FF}
+.bar{background:#1A1D21;border-color:#2B3138}.pg i,.step .meter{background:#2B3138}
+.btn{background:#2B3138}.btn.red{background:#C4303A}.btn.ghost{background:#1A1D21;color:#E8EBEE;border-color:#5B6570}
+.legal a{color:var(--gold)}.toast{border:1px solid #3B424A}
+.hinttxt{color:#F0A04B}
+}
 .toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:700;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw;text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -333,7 +385,7 @@ function render() {
   }
   if (S.w.consentNeeded) { a.innerHTML = consentView(); return; }
   a.innerHTML = topbar() + '<div id="net"></div>' + (S.view === 'plan' ? planView() : formView());
-  if (S.view === 'plan') mark();
+  if (S.view === 'plan') { mark(); document.querySelectorAll('[data-k=irpe]').forEach(rpeMark); }
   updateNet();
 }
 
@@ -357,20 +409,25 @@ async function giveConsent() {
 }
 
 // ---------- Trainingswoche ----------
+const allIn = x => x.ex.every(e => String(e.ist).trim() !== '');
+const tabsHtml = () => S.w.days.map((x, i) => `<button class="${i === S.day ? 'on' : ''} ${allIn(x) ? 'done' : ''}" onclick="S.day=${i};render();scrollTo(0,0)">${allIn(x) ? `<span class="ck">${IC.ok}</span>` : ''}${esc(x.label)}</button>`).join('');
 function planView() {
   const w = S.w, d = w.days[S.day];
   let h = `<section class="hero"><div class="wrap"><p class="who">Hallo ${esc(w.name)}</p><h1>Woche ${w.week} von 7</h1>
     <p class="sub">${w.start ? 'ab ' + esc(w.start) : ''}${w.week === w.current && !w.finished ? '<span class="pill gold">aktuelle Woche</span>' : ''}${w.done ? `<span class="pill green">${IC.ok} abgeschlossen</span>` : ''}</p>
     <div class="wk">${[1,2,3,4,5,6,7].map(n => `<button class="${n === w.week ? 'on' : ''} ${n === w.current ? 'cur' : ''}" aria-label="Woche ${n}" onclick="go(${n})">${n}</button>`).join('')}</div></div></section><main>`;
   if (!w.days.length) return h + '<div class="empty" style="margin-top:16px">In dieser Woche ist noch nichts geplant.</div></main>';
-  h += '<div class="days">' + w.days.map((x, i) => `<button class="${i === S.day ? 'on' : ''}" onclick="S.day=${i};render();scrollTo(0,0)">${esc(x.label)}</button>`).join('') + '</div>';
-  h += d.ex.map(exView).join('');
+  h += '<div class="days">' + tabsHtml() + '</div>';
+  const isMain = e => MAIN.test(String(e.kat).trim()), mainEx = d.ex.filter(isMain), restEx = d.ex.filter(e => !isMain(e));
+  h += mainEx.length && restEx.length
+    ? '<div class="sec">Hauptübungen</div>' + mainEx.map(exView).join('') + '<div class="sec">Zusatzübungen</div>' + restEx.map(exView).join('')
+    : d.ex.map(exView).join('');
   h += `<div class="card"><h4>Wie war deine Tagesform?</h4><div class="scale" id="form">${[1,2,3,4,5].map(n => `<button class="${d.ex[0].form == n ? 'on' : ''}" onclick="pick(this)" data-v="${n}">${n}</button>`).join('')}</div>
     <div class="ends"><span>sehr gut</span><span>sehr schlecht</span></div>
     <h4 style="margin-top:18px">Session-RPE für den ganzen Tag</h4>${chips('sess', d.sess)}</div>`;
   h += `<div class="finish"><button class="btn ghost" onclick="openForm('Woche')">${w.done ? 'Check-in erneut senden' : 'Woche abschließen'}</button>
     <p>${w.done ? 'Dein Check-in ist angekommen.' : 'Wenn du alle Einheiten dieser Woche gemacht hast, folgt ein kurzer Check-in für deinen Coach.'}</p>
-    ${w.week === 7 || w.finished ? '<button class="btn ghost" onclick="openForm(\'Block\')">Blockfeedback geben</button>' : ''}</div>
+    ${w.blockOpen ? '<button class="btn ghost" onclick="openForm(\'Block\')">Blockfeedback geben</button>' : ''}</div>
     <p class="legal"><a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></p></main>
     <div class="bar"><div class="wrap"><div class="pg"><span id="prog"></span><i><b id="fill"></b></i></div><button class="btn red" id="savebtn" onclick="saveDay()">Speichern</button></div></div>`;
   return h;
@@ -379,16 +436,55 @@ function chips(kind, val, soll) {
   return `<div class="chips rpe" data-k="${kind}" role="group">${RPES.map(n => `<button type="button" class="${String(val) === String(n) ? 'on' : ''} ${soll !== undefined && soll !== '' && String(soll) === String(n) ? 'soll' : ''}" data-v="${n}" onclick="tog(this)">${n}</button>`).join('')}</div>`;
 }
 function dirty() { S.dirty = true; mark(); }
-function tog(b) { S.dirty = true; const on = b.classList.contains('on'); [...b.parentNode.children].forEach(x => x.classList.remove('on')); if (!on) b.classList.add('on'); }
+function tog(b) { S.dirty = true; const on = b.classList.contains('on'); [...b.parentNode.children].forEach(x => x.classList.remove('on')); if (!on) b.classList.add('on'); rpeMark(b.parentNode); }
+// Ist-RPE mindestens einen Punkt über dem Soll: Taste orange + Hinweis
+function rpeMark(g) {
+  if (!g || g.dataset.k !== 'irpe') return;
+  const on = g.querySelector('.on'), so = g.querySelector('.soll'), hi = !!(on && so && Number(on.dataset.v) - Number(so.dataset.v) >= 1);
+  g.querySelectorAll('button').forEach(b => b.classList.remove('high')); if (hi) on.classList.add('high');
+  const t = g.parentNode.querySelector('.hinttxt'); if (t) t.hidden = !hi;
+}
 function pick(b) { S.dirty = true; [...b.parentNode.children].forEach(x => x.classList.remove('on')); b.classList.add('on'); }
 const angleText = a => { const k = String(a || '').trim().toLowerCase(); return k ? (ANGLES[k] || k) : ''; };
 
+function parseIst(ist) {
+  const t = String(ist || '').trim();
+  if (/\s/.test(t)) return { multi: true, sets: t.split(/\s+/).map(x => { const m = /^(.+?)\*(.+)$/.exec(x); return m ? { w: m[1], r: m[2] } : { w: '', r: '' }; }) };
+  const m = /^(.+?)\*(.+)$/.exec(t); return m ? { multi: false, wt: m[1], reps: m[2].split('/') } : { multi: false, wt: '', reps: [] };
+}
+// Ein Gewicht für alle Sätze oder je Satz Gewicht und Wiederholungen
+function fieldsHtml(e, p) {
+  const n = Math.min(12, Math.max(1, parseInt(e.sets) || 1)), ph = esc(String(e.reps).split('-')[0]);
+  if (p.multi) {
+    const cnt = Math.max(n, p.sets.length);
+    return `<div class="sets"><span class="lbl">Gewicht und Wiederholungen je Satz</span>${Array.from({ length: cnt }, (_, i) => { const x = p.sets[i] || { w: '', r: '' };
+      return `<div class="srow"><span class="sn">Satz ${i + 1}</span><input class="inp sw" inputmode="decimal" aria-label="Gewicht Satz ${i + 1}" placeholder="kg" value="${esc(x.w)}" oninput="dirty()"><span class="x">×</span><input class="inp sr" inputmode="numeric" aria-label="Wiederholungen Satz ${i + 1}" placeholder="${ph}" value="${esc(x.r)}" oninput="dirty()"></div>`; }).join('')}</div>
+      <button type="button" class="lnkbtn" onclick="toUniform(this)">Ein Gewicht für alle Sätze</button>`;
+  }
+  const cnt = Math.max(n, p.reps.length);
+  return `<div class="fields"><label class="kg"><span class="lbl">Gewicht (kg)</span><input class="inp w" inputmode="decimal" placeholder="kg" value="${esc(p.wt)}" oninput="dirty()"></label>
+    <div class="reps"><span class="lbl">Wiederholungen je Satz</span><div class="rr">${Array.from({ length: cnt }, (_, i) => `<input class="inp r" inputmode="numeric" aria-label="Satz ${i + 1}" placeholder="${ph}" value="${esc(p.reps[i] ?? '')}" oninput="dirty()">`).join('')}</div></div></div>
+    <button type="button" class="lnkbtn" onclick="toMulti(this)">Gewicht pro Satz einzeln eintragen</button>`;
+}
+const exOf = el => S.w.days.flatMap(d => d.ex).find(x => Number(x.row) === Number(el.dataset.row));
+function toMulti(b) {
+  const el = b.closest('.ex'), wt = el.querySelector('.w').value, rs = [...el.querySelectorAll('.r')].map(i => i.value);
+  el.querySelector('.fw').innerHTML = fieldsHtml(exOf(el), { multi: true, sets: rs.map(r => ({ w: wt, r })) }); S.dirty = true; mark();
+}
+function toUniform(b) {
+  const el = b.closest('.ex'), ws = [...el.querySelectorAll('.sw')].map(i => i.value.trim()).filter(Boolean), first = ws[0] || '';
+  if (new Set(ws).size > 1 && !confirm('Es wird nur das erste Gewicht (' + first + ' kg) übernommen. Fortfahren?')) return;
+  el.querySelector('.fw').innerHTML = fieldsHtml(exOf(el), { multi: false, wt: first, reps: [...el.querySelectorAll('.sr')].map(i => i.value) }); S.dirty = true; mark();
+}
+// Ist-Text aus den Feldern: "100*5/5/5" oder bei unterschiedlichen Gewichten "30*10 20*10 25*10"
+function readIst(el) {
+  if (el.querySelector('.sets')) return [...el.querySelectorAll('.srow')].map(r => { const w = r.querySelector('.sw').value.trim().replace(',', '.'), n = r.querySelector('.sr').value.trim(); return w && n ? w + '*' + n : ''; }).filter(Boolean).join(' ');
+  const wt = el.querySelector('.w').value.trim().replace(',', '.'), rs = [...el.querySelectorAll('.r')].map(i => i.value.trim()).filter(Boolean);
+  return wt && rs.length ? wt + '*' + rs.join('/') : '';
+}
+
 function exView(e) {
-  const n = Math.min(12, Math.max(1, parseInt(e.sets) || 1));
-  let wt = '', reps = [];
-  const m = /^(.+?)\*(.+)$/.exec(String(e.ist || ''));
-  if (m) { wt = m[1]; reps = m[2].split('/'); }
-  const cnt = Math.max(n, reps.length), ang = angleText(e.angle);
+  const ang = angleText(e.angle);
   const pct = e.pct !== '' && !isNaN(e.pct) ? Math.round(e.pct * (e.pct <= 1 ? 100 : 1)) : '';
   const cells = [];
   if (e.last !== '' && e.last !== null) cells.push(`<div><b>${esc(e.last)}<small>kg</small></b><span>Last${pct !== '' ? ' (' + pct + ' %)' : ''}</span></div>`);
@@ -403,16 +499,15 @@ function exView(e) {
       ${ang ? `<div class="cam">${IC.cam}<span>Bitte filmen: ${esc(ang)}</span></div>` : ''}
       ${links.length ? `<div class="links">${links.map(l => `<a class="lnk" href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)} ${IC.ext}</a>`).join('')}</div>` : ''}
       <div class="in">
-        <div class="fields"><label class="kg"><span class="lbl">Gewicht (kg)</span><input class="inp w" inputmode="decimal" placeholder="kg" value="${esc(wt)}" oninput="dirty()"></label>
-          <div class="reps"><span class="lbl">Wiederholungen je Satz</span><div class="rr">${Array.from({length: cnt}, (_, i) => `<input class="inp r" inputmode="numeric" aria-label="Satz ${i + 1}" placeholder="${esc(String(e.reps).split('-')[0])}" value="${esc(reps[i] ?? '')}" oninput="dirty()">`).join('')}</div></div></div>
-        <span class="lbl">Ist-RPE des letzten Satzes</span>${chips('irpe', e.irpe, e.rpe)}
+        <div class="fw">${fieldsHtml(e, parseIst(e.ist))}</div>
+        <span class="lbl">Ist-RPE des letzten Satzes</span>${chips('irpe', e.irpe, e.rpe)}<p class="hinttxt" hidden>Über dem Soll-RPE</p>
         <input class="note" placeholder="Notiz zur Übung" aria-label="Notiz zur Übung" value="${esc(e.note)}" oninput="S.dirty=true">
       </div></div></article>`;
 }
 function mark() {
   let n = 0; const cards = document.querySelectorAll('.ex');
   cards.forEach(el => {
-    const ok = el.querySelector('.w').value.trim() !== '' && [...el.querySelectorAll('.r')].some(i => i.value.trim() !== '');
+    const ok = readIst(el) !== '';
     el.classList.toggle('done', ok); if (ok) n++;
   });
   const p = $('#prog'), f = $('#fill');
@@ -422,16 +517,16 @@ function mark() {
 async function saveDay() {
   const d = S.w.days[S.day], entries = [], btn = $('#savebtn');
   document.querySelectorAll('.ex').forEach(el => {
-    const wt = el.querySelector('.w').value.trim().replace(',', '.'), rs = [...el.querySelectorAll('.r')].map(i => i.value.trim()).filter(Boolean), r = el.querySelector('[data-k=irpe] .on');
-    entries.push({ row: Number(el.dataset.row), ist: wt && rs.length ? wt + '*' + rs.join('/') : '', irpe: r ? r.dataset.v : '', note: el.querySelector('.note').value });
+    const r = el.querySelector('[data-k=irpe] .on');
+    entries.push({ row: Number(el.dataset.row), ist: readIst(el), irpe: r ? r.dataset.v : '', note: el.querySelector('.note').value });
   });
   const f = document.querySelector('#form .on'), s = document.querySelector('[data-k=sess] .on');
   const payload = { week: S.w.week, entries, days: [{ formRow: d.ex[0].row, form: f ? f.dataset.v : '', hdrRow: d.hdrRow, sess: s ? s.dataset.v : '' }] };
   btn.disabled = true; btn.textContent = 'Speichert …';
   // Erst lokal übernehmen, dann senden. Ohne Netz bleibt der Eintrag in der Warteschlange.
-  d.ex.forEach((e, i) => { e.ist = entries[i].ist; e.irpe = entries[i].irpe; e.note = entries[i].note; });
+  d.ex.forEach(e => { const en = entries.find(x => x.row === Number(e.row)); if (en) { e.ist = en.ist; e.irpe = en.irpe; e.note = en.note; } });
   d.ex[0].form = f ? f.dataset.v : d.ex[0].form; d.sess = s ? s.dataset.v : d.sess; S.dirty = false;
-  cacheWeek();
+  cacheWeek(); { const dz = $('.days'); if (dz) dz.innerHTML = tabsHtml(); }
   if (!enqueue('w' + S.w.week + ':' + d.hdrRow, payload)) {          // Gerätespeicher nicht nutzbar: direkt senden wie bisher
     try { await api('save', payload, 15000); toast('Gespeichert'); } catch (e) { toast(e.net ? 'Keine Verbindung. Bitte später erneut speichern.' : e.message); }
   } else {
@@ -443,15 +538,24 @@ async function saveDay() {
 
 // ---------- Check-in / Blockfeedback ----------
 async function openForm(kind) {
-  try { S.kind = kind; S.qs = (await api('questions', { kind })).questions; S.ans = {}; S.view = 'form'; render(); scrollTo(0, 0); }
+  try { S.kind = kind; S.qs = (await api('questions', { kind })).questions; S.ans = {}; S.qi = 0; S.view = 'form'; render(); scrollTo(0, 0); }
   catch (e) { toast(e.net ? 'Der Check-in braucht eine Internetverbindung.' : e.message); }
 }
 const vis = q => { if (!q.parent) return true; const p = S.qs.find(x => x.id === q.parent); return !!p && vis(p) && String(S.ans[q.parent]) === q.when; };
 function formView() {
-  let h = `<section class="fhead"><div class="wrap"><p>${S.kind === 'Woche' ? 'Woche ' + S.w.week : 'Ende des Trainingsblocks'}</p><h1>${S.kind === 'Woche' ? 'Wochen-Check-in' : 'Blockfeedback'}</h1></div></section><main style="padding-top:16px">`;
-  h += S.qs.filter(vis).map(q => `<div class="q"><p>${esc(q.text)}${q.req ? ' <span class="need">*</span>' : ''}</p>${qInput(q)}</div>`).join('');
-  return h + `</main><div class="bar"><div class="wrap"><button class="btn ghost" onclick="S.view='plan';render()">Zurück</button><button class="btn red" onclick="sendForm()">Absenden</button></div></div>`;
+  const list = S.qs.filter(vis), n = list.length; S.qi = Math.max(0, Math.min(S.qi || 0, n - 1));
+  const q = list[S.qi], last = S.qi >= n - 1;
+  const head = `<section class="fhead"><div class="wrap"><p>${S.kind === 'Woche' ? 'Woche ' + S.w.week : 'Ende des Trainingsblocks'}</p><h1>${S.kind === 'Woche' ? 'Wochen-Check-in' : 'Blockfeedback'}</h1></div></section>`;
+  const body = q ? `<div class="step"><p class="cnt">Frage ${S.qi + 1} von ${n}</p><div class="meter"><b style="width:${(S.qi + 1) / n * 100}%"></b></div>
+      <h3>${esc(q.text)}${q.req ? ' <span class="need">*</span>' : ''}</h3>${qInput(q)}</div>` : '<div class="empty" style="margin-top:16px">Es gibt keine Fragen.</div>';
+  return head + `<main style="padding-top:8px">${body}</main><div class="bar"><div class="wrap"><button class="btn ghost" onclick="stepBack()">Zurück</button><button class="btn red" onclick="${last ? 'sendForm()' : 'stepNext()'}">${last ? 'Absenden' : 'Weiter'}</button></div></div>`;
 }
+function stepNext() {
+  const q = S.qs.filter(vis)[S.qi];
+  if (q && q.req && String(S.ans[q.id] ?? '').trim() === '') return toast('Bitte beantworte diese Frage.');
+  S.qi++; render(); scrollTo(0, 0);
+}
+function stepBack() { if (S.qi > 0) S.qi--; else S.view = 'plan'; render(); scrollTo(0, 0); }
 function qInput(q) {
   const v = S.ans[q.id] ?? '', id = esc(q.id);
   if (q.type === 'text') return `<textarea oninput="S.ans['${id}']=this.value">${esc(v)}</textarea>`;
@@ -464,7 +568,7 @@ function qInput(q) {
 function ans(id, v) { S.ans[id] = v; const y = scrollY; render(); scrollTo(0, y); }
 async function sendForm() {
   const miss = S.qs.filter(vis).find(q => q.req && String(S.ans[q.id] ?? '').trim() === '');
-  if (miss) return toast('Bitte alle Fragen mit * beantworten.');
+  if (miss) { S.qi = S.qs.filter(vis).indexOf(miss); render(); return toast('Bitte beantworte diese Frage.'); }
   try {
     await api('feedback', { kind: S.kind, week: S.w.week, answers: S.ans });
     $('#app').innerHTML = topbar() + `<main><div class="ok"><div class="circle">${IC.okBig}</div><h2>Danke!</h2><p>${S.kind === 'Woche' ? 'Dein Check-in ist angekommen. Die Woche ist abgeschlossen.' : 'Dein Blockfeedback ist angekommen.'}</p><button class="btn" onclick="go(${S.w.week})">Zum Trainingsplan</button></div></main>`;

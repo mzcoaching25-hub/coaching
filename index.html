@@ -373,7 +373,7 @@ function render() {
     a.innerHTML = `<div class="login"><div class="box"><img class="l" src="icons/logo.png" alt=""><img class="w" src="icons/wordmark-white.png" alt="Coaching">
       <input id="code" placeholder="Zugangscode" aria-label="Zugangscode" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')login()">
       <div class="err" id="err" role="alert"></div><button class="btn" onclick="login()">Anmelden</button>
-      <p class="hintt">Den Zugangscode bekommst du von deinem Coach.<br><a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></p></div></div>`;
+      <p class="hintt">Den Zugangscode bekommst du von deinem Coach.<br><a href="anleitung.html" target="_blank" rel="noopener">Anleitung</a> · <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></p></div></div>`;
     if (S.code && !S.loading) {
       S.loading = true;
       loadWeek(undefined, true).catch(e => {

@@ -430,7 +430,7 @@ function planView() {
     <p class="sub">${w.start ? 'ab ' + esc(w.start) : ''}${w.week === w.current && !w.finished ? '<span class="pill gold">aktuelle Woche</span>' : ''}${w.done ? `<span class="pill green">${IC.ok} abgeschlossen</span>` : ''}</p>
     <div class="wk">${[1,2,3,4,5,6,7].map(n => `<button class="${n === w.week ? 'on' : ''} ${n === w.current ? 'cur' : ''}" aria-label="Woche ${n}" onclick="go(${n})">${n}</button>`).join('')}</div></div></section><main>`;
   if (!w.days.length) return h + '<div class="empty" style="margin-top:16px">In dieser Woche ist noch nichts geplant.</div></main>';
-  h += '<div class="days">' + tabsHtml() + '</div><div id="dayok">' + dayBanner(d) + '</div>';
+  h += '<div class="days">' + tabsHtml() + '</div>';
   const isMain = e => MAIN.test(String(e.kat).trim()), mainEx = d.ex.filter(isMain), restEx = d.ex.filter(e => !isMain(e));
   h += mainEx.length && restEx.length
     ? '<div class="sec">Hauptübungen</div>' + mainEx.map(exView).join('') + '<div class="sec">Zusatzübungen</div>' + restEx.map(exView).join('')
@@ -438,10 +438,13 @@ function planView() {
   h += `<div class="card"><h4>Wie war deine Tagesform?</h4><div class="scale" id="form">${[1,2,3,4,5].map(n => `<button class="${d.ex[0].form == n ? 'on' : ''}" onclick="pick(this)" data-v="${n}">${n}</button>`).join('')}</div>
     <div class="ends"><span>sehr gut</span><span>sehr schlecht</span></div>
     <h4 style="margin-top:18px">Session-RPE für die gesamte Trainingseinheit</h4>${chips('sess', d.sess)}</div>`;
+  h += '<div id="dayok">' + dayBanner(d) + '</div>';
   h += skipped(d) ? '' : '<button class="skipbtn" onclick="skipDay(true)">Einheit auslassen</button>';
-  h += `<div class="finish"><button class="btn ghost" onclick="openForm('Woche')">${w.done ? 'Check-in erneut senden' : 'Woche abschließen'}</button>
-    <p>${w.done ? 'Dein Check-in ist angekommen.' : 'Wenn du alle Einheiten dieser Woche gemacht hast, folgt ein kurzer Check-in für deinen Coach.'}</p>
-    ${w.blockOpen ? '<button class="btn ghost" onclick="openForm(\'Block\')">Blockfeedback geben</button>' : ''}</div>
+  const lastDay = S.day === w.days.length - 1;   // Check-in nur am letzten Trainingstag der Woche
+  h += (lastDay || w.blockOpen) ? `<div class="finish">${lastDay ? `<button class="btn ghost" onclick="openForm('Woche')">${w.done ? 'Check-in erneut senden' : 'Woche abschließen'}</button>
+    <p>${w.done ? 'Dein Check-in ist angekommen.' : 'Wenn du alle Einheiten dieser Woche gemacht hast, folgt ein kurzer Check-in für deinen Coach.'}</p>` : ''}
+    ${w.blockOpen ? '<button class="btn ghost" onclick="openForm(\'Block\')">Blockfeedback</button>' : ''}</div>` : '';
+  h += `
     <p class="legal"><a href="anleitung.html" target="_blank" rel="noopener">Anleitung</a></p></main>
     <div class="bar"><div class="wrap"><div class="pg"><span id="prog"></span><i><b id="fill"></b></i></div><button class="btn red" id="savebtn" onclick="saveDay()">Speichern</button></div></div>`;
   return h;
@@ -559,7 +562,7 @@ async function saveDay() {
   // Erst lokal übernehmen, dann senden. Ohne Netz bleibt der Eintrag in der Warteschlange.
   d.ex.forEach(e => { const en = entries.find(x => x.row === Number(e.row)); if (en) { e.ist = en.ist; e.irpe = en.irpe; e.note = en.note; } });
   d.ex[0].form = f ? f.dataset.v : d.ex[0].form; d.sess = s ? s.dataset.v : d.sess; S.dirty = false;
-  cacheWeek(); { const dz = $('.days'); if (dz) dz.innerHTML = tabsHtml(); const dk = $('#dayok'); if (dk) dk.innerHTML = dayBanner(S.w.days[S.day]); }
+  cacheWeek(); { const dz = $('.days'); if (dz) dz.innerHTML = tabsHtml(); const dk = $('#dayok'); if (dk) { const had = !!dk.firstChild; dk.innerHTML = dayBanner(S.w.days[S.day]); if (!had && dk.firstChild) setTimeout(() => dk.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80); } }
   if (!enqueue('w' + S.w.week + ':' + d.hdrRow, payload)) {          // Gerätespeicher nicht nutzbar: direkt senden wie bisher
     try { await api('save', payload, 15000); toast('Gespeichert'); } catch (e) { toast(e.net ? 'Keine Verbindung. Bitte später erneut speichern.' : e.message); }
   } else {

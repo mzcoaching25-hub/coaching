@@ -1,4 +1,4 @@
-const C='coaching-v11',F=['./','index.html','datenschutz.html','anleitung.html','manifest.json','icons/logo.png','icons/wordmark-white.png','icons/icon-192.png','icons/apple-touch-icon.png'];
+const C='coaching-v13',F=['./','index.html','datenschutz.html','anleitung.html','manifest.json','icons/logo.png','icons/wordmark-white.png','icons/icon-192.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>c.add(u).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 // Netz zuerst (damit Updates ankommen), nach 4 Sekunden oder ohne Netz aus dem Zwischenspeicher

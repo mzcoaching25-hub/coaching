@@ -320,7 +320,7 @@ async function prefetch() {
   try {
     const cur = S.w.current || S.w.week;
     for (const n of [cur, cur + 1, cur - 1]) {
-      if (n < 1 || n > 7 || n === S.w.week) continue;
+      if (n < 1 || n > (S.w.weeks || 7) || n === S.w.week) continue;
       const c = readCache(n); if (c && Date.now() - c.t < 6 * 3600e3) continue;
       const w = await api('week', { week: n }, 15000);
       if (w.consentNeeded || !S.code || S.code !== code) return;
@@ -426,9 +426,9 @@ const allIn = x => x.ex.every(e => String(e.ist).trim() !== '');
 const tabsHtml = () => S.w.days.map((x, i) => `<button class="${i === S.day ? 'on' : ''} ${allIn(x) || skipped(x) ? 'done' : ''}" onclick="S.day=${i};savePos();render();scrollTo(0,0)">${skipped(x) ? `<span class="ck sk">${IC.skip}</span>` : allIn(x) ? `<span class="ck">${IC.ok}</span>` : ''}${esc(x.label)}</button>`).join('');
 function planView() {
   const w = S.w, d = w.days[S.day];
-  let h = `<section class="hero"><div class="wrap"><p class="who">Hallo ${esc(w.name)}</p><h1>Woche ${w.week} von 7</h1>
+  let h = `<section class="hero"><div class="wrap"><p class="who">Hallo ${esc(w.name)}</p><h1>Woche ${w.week} von ${w.weeks || 7}</h1>
     <p class="sub">${w.start ? 'ab ' + esc(w.start) : ''}${w.week === w.current && !w.finished ? '<span class="pill gold">aktuelle Woche</span>' : ''}${w.done ? `<span class="pill green">${IC.ok} abgeschlossen</span>` : ''}</p>
-    <div class="wk">${[1,2,3,4,5,6,7].map(n => `<button class="${n === w.week ? 'on' : ''} ${n === w.current ? 'cur' : ''}" aria-label="Woche ${n}" onclick="go(${n})">${n}</button>`).join('')}</div></div></section><main>`;
+    <div class="wk" style="grid-template-columns:repeat(${w.weeks || 7},1fr)">${Array.from({ length: w.weeks || 7 }, (_, i) => i + 1).map(n => `<button class="${n === w.week ? 'on' : ''} ${n === w.current ? 'cur' : ''}" aria-label="Woche ${n}" onclick="go(${n})">${n}</button>`).join('')}</div></div></section><main>`;
   if (!w.days.length) return h + '<div class="empty" style="margin-top:16px">In dieser Woche ist noch nichts geplant.</div></main>';
   h += '<div class="days">' + tabsHtml() + '</div>';
   const isMain = e => MAIN.test(String(e.kat).trim()), mainEx = d.ex.filter(isMain), restEx = d.ex.filter(e => !isMain(e));

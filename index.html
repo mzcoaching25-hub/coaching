@@ -35,7 +35,7 @@ svg{display:block;flex:none}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 
 /* Kopfzeile + Hero */
-.top{position:sticky;top:0;z-index:20;background:var(--ink);height:calc(var(--tb) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.top{position:sticky;top:0;z-index:20;background:var(--ink);height:calc(var(--tb) + env(safe-area-inset-top,0px) + 14px);padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
 .top .wrap{height:var(--tb);display:flex;align-items:center;gap:12px}
 .top .l{width:38px;height:38px}
 .top .w{height:17px;margin-right:auto}
@@ -52,7 +52,7 @@ svg{display:block;flex:none}
 .wk button.on{background:#fff;color:var(--ink)}
 
 /* Tage */
-.days{position:sticky;top:calc(var(--tb) + env(safe-area-inset-top,0px));z-index:10;background:var(--panel);display:flex;gap:6px;overflow-x:auto;padding:12px 16px 10px;margin:0 -16px;scrollbar-width:none}
+.days{position:sticky;top:calc(var(--tb) + env(safe-area-inset-top,0px) + 14px);z-index:10;background:var(--panel);display:flex;gap:6px;overflow-x:auto;padding:12px 16px 10px;margin:0 -16px;scrollbar-width:none}
 .days::-webkit-scrollbar{display:none}
 .days button{flex:0 0 auto;min-width:64px;padding:9px 16px;border:1px solid var(--line);background:#fff;border-radius:999px;color:var(--steel);font-weight:700;font-size:14px}
 .days button.on{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -161,6 +161,9 @@ main.busy{opacity:.45;pointer-events:none;transition:opacity .15s}
 .netbar button{flex:none;border:1px solid var(--ink);background:none;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;min-height:34px}
 .login .offl{margin:0 0 20px;color:var(--mist);font-size:15px}
 .login .btn.out{background:none;border:1px solid #4A515A;color:var(--mist);margin-top:10px}
+.dayok{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:12px 14px;border:1px solid var(--green);background:rgba(46,125,79,.16);border-radius:14px;color:#DFF5E8;animation:pop .35s ease-out}.dayok.skip{border-color:#9A7B1E;background:rgba(242,194,0,.12);color:#F6E6A6}.dayok.skip .big{background:#9A7B1E}.dayok .undo{margin-left:auto;background:none;border:1px solid currentColor;color:inherit;border-radius:999px;padding:6px 12px;font-size:13px}.skipbtn{display:block;margin:14px auto 0;background:none;border:1px solid #4A515A;color:var(--mist);border-radius:999px;padding:9px 16px;font-size:14px}.days button .ck.sk{background:#9A7B1E}
+.omit{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px dashed #9A7B1E;border-radius:12px;color:#F6E6A6;margin-bottom:10px}.omit button{background:none;border:1px solid currentColor;color:inherit;border-radius:999px;padding:6px 12px;font-size:13px}.omitbtn{margin-top:12px;color:var(--mist)!important}.ex.omitted .slab{opacity:.55}.ex.omitted .tick{background:#9A7B1E;border-color:#9A7B1E;color:#fff}
+.dayok .big{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--green);color:#fff}.dayok b{display:block;font-size:16px}.dayok span{font-size:13px;opacity:.85}@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){.dayok{animation:none}}
 .days button .ck{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--green);color:#fff;margin-right:6px;vertical-align:-3px}
 .days button.done{color:var(--ink)}.days button.on.done{color:#fff}
 .sec{margin:14px 0 8px;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--steel);font-weight:700;display:flex;align-items:center;gap:10px}
@@ -208,6 +211,7 @@ body{color:#E8EBEE}
 const API = 'https://script.google.com/macros/s/AKfycbzHLQLuhDVdpcqKOTpofkTchJtEfiYhoPCOBTHM8cE6Ne4hore2KqphkGLP0CafxsqB/exec';   // URL der Apps-Script-Web-App (endet auf /exec)
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 const S = { code: localStorage.getItem('code') || '', w: null, day: 0, view: 'plan', qs: [], ans: {}, kind: 'Woche', offline: false, dirty: false, t: 0, loadErr: '', loading: false };
 const RPES = [10, 9.5, 9, 8.5, 8, 7.5, 7, 6.5, 6, 5.5];
 const ANGLES = { 'seitlich': 'von der Seite', 'frontal': 'von vorne', 'seite&hinten': 'von der Seite und von hinten', 'hinten': 'von hinten' };
@@ -215,6 +219,7 @@ const MAIN = /^(EQ )?(Kniebeugen|Bankdrücken|Kreuzheben)$/i;
 const IC = {
   cam: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>',
   ext: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>',
+  skip: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l9 7-9 7zM19 5v14"/></svg>',
   ok: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   okBig: '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 };
@@ -354,7 +359,7 @@ async function loadWeek(week, resume) {
   if (w.consentNeeded) { S.view = 'consent'; render(); scrollTo(0, 0); return; }
   applyQueue(S.w);
   LS.set(kk('last'), S.w.week); if (!cached) cacheWeek();
-  const i = S.w.days.findIndex(d => d.ex.some(e => !String(e.ist).trim()));   // erster Tag mit offenen Übungen
+  const i = S.w.days.findIndex(d => !skipped(d) && d.ex.some(e => !String(e.ist).trim()));   // erster Tag mit offenen Übungen
   S.day = pos && w.week === pos.week && pos.day >= 0 && pos.day < w.days.length ? pos.day : i < 0 ? 0 : i;
   savePos(); S.view = 'plan'; S.dirty = false; render(); scrollTo(0, 0);
   if (!cached) { if (queue().length) sync(); prefetch(); }
@@ -373,7 +378,7 @@ function render() {
     a.innerHTML = `<div class="login"><div class="box"><img class="l" src="icons/logo.png" alt=""><img class="w" src="icons/wordmark-white.png" alt="Coaching">
       <input id="code" placeholder="Zugangscode" aria-label="Zugangscode" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')login()">
       <div class="err" id="err" role="alert"></div><button class="btn" onclick="login()">Anmelden</button>
-      <p class="hintt">Den Zugangscode bekommst du von deinem Coach.<br><a href="anleitung.html" target="_blank" rel="noopener">Anleitung</a> · <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></p></div></div>`;
+      <p class="hintt">Den Zugangscode bekommst du von deinem Coach.<br><a href="anleitung.html" target="_blank" rel="noopener">Anleitung</a></p></div></div>`;
     if (S.code && !S.loading) {
       S.loading = true;
       loadWeek(undefined, true).catch(e => {
@@ -410,26 +415,34 @@ async function giveConsent() {
 }
 
 // ---------- Trainingswoche ----------
+const SKIP = '⏭ Einheit ausgelassen', OMIT = 'ausgelassen';
+const omitted = e => String(e.ist || '').trim().toLowerCase() === OMIT;
+const skipped = x => String(x.ex[0].note || '').startsWith(SKIP);
+const noteTxt = (x, e) => e === x.ex[0] ? String(e.note || '').replace(SKIP, '').replace(/^\s*\|\s*/, '') : e.note;
+const fullDay = x => allIn(x) && String(x.ex[0].form ?? '').trim() !== '' && String(x.sess ?? '').trim() !== '';
+const dayBanner = x => skipped(x) ? `<div class="dayok skip"><div class="big">${IC.skip}</div><div><b>Einheit ausgelassen</b><span>Dein Coach sieht, dass du diese Einheit nicht gemacht hast.</span></div><button class="undo" onclick="skipDay(false)">Rückgängig</button></div>`
+  : fullDay(x) ? `<div class="dayok"><div class="big">${IC.ok}</div><div><b>Training abgeschlossen</b><span>Alles von ${esc(x.label)} ist eingetragen.</span></div></div>` : '';
 const allIn = x => x.ex.every(e => String(e.ist).trim() !== '');
-const tabsHtml = () => S.w.days.map((x, i) => `<button class="${i === S.day ? 'on' : ''} ${allIn(x) ? 'done' : ''}" onclick="S.day=${i};savePos();render();scrollTo(0,0)">${allIn(x) ? `<span class="ck">${IC.ok}</span>` : ''}${esc(x.label)}</button>`).join('');
+const tabsHtml = () => S.w.days.map((x, i) => `<button class="${i === S.day ? 'on' : ''} ${allIn(x) || skipped(x) ? 'done' : ''}" onclick="S.day=${i};savePos();render();scrollTo(0,0)">${skipped(x) ? `<span class="ck sk">${IC.skip}</span>` : allIn(x) ? `<span class="ck">${IC.ok}</span>` : ''}${esc(x.label)}</button>`).join('');
 function planView() {
   const w = S.w, d = w.days[S.day];
   let h = `<section class="hero"><div class="wrap"><p class="who">Hallo ${esc(w.name)}</p><h1>Woche ${w.week} von 7</h1>
     <p class="sub">${w.start ? 'ab ' + esc(w.start) : ''}${w.week === w.current && !w.finished ? '<span class="pill gold">aktuelle Woche</span>' : ''}${w.done ? `<span class="pill green">${IC.ok} abgeschlossen</span>` : ''}</p>
     <div class="wk">${[1,2,3,4,5,6,7].map(n => `<button class="${n === w.week ? 'on' : ''} ${n === w.current ? 'cur' : ''}" aria-label="Woche ${n}" onclick="go(${n})">${n}</button>`).join('')}</div></div></section><main>`;
   if (!w.days.length) return h + '<div class="empty" style="margin-top:16px">In dieser Woche ist noch nichts geplant.</div></main>';
-  h += '<div class="days">' + tabsHtml() + '</div>';
+  h += '<div class="days">' + tabsHtml() + '</div><div id="dayok">' + dayBanner(d) + '</div>';
   const isMain = e => MAIN.test(String(e.kat).trim()), mainEx = d.ex.filter(isMain), restEx = d.ex.filter(e => !isMain(e));
   h += mainEx.length && restEx.length
     ? '<div class="sec">Hauptübungen</div>' + mainEx.map(exView).join('') + '<div class="sec">Zusatzübungen</div>' + restEx.map(exView).join('')
     : d.ex.map(exView).join('');
   h += `<div class="card"><h4>Wie war deine Tagesform?</h4><div class="scale" id="form">${[1,2,3,4,5].map(n => `<button class="${d.ex[0].form == n ? 'on' : ''}" onclick="pick(this)" data-v="${n}">${n}</button>`).join('')}</div>
     <div class="ends"><span>sehr gut</span><span>sehr schlecht</span></div>
-    <h4 style="margin-top:18px">Session-RPE für den ganzen Tag</h4>${chips('sess', d.sess)}</div>`;
+    <h4 style="margin-top:18px">Session-RPE für die gesamte Trainingseinheit</h4>${chips('sess', d.sess)}</div>`;
+  h += skipped(d) ? '' : '<button class="skipbtn" onclick="skipDay(true)">Einheit auslassen</button>';
   h += `<div class="finish"><button class="btn ghost" onclick="openForm('Woche')">${w.done ? 'Check-in erneut senden' : 'Woche abschließen'}</button>
     <p>${w.done ? 'Dein Check-in ist angekommen.' : 'Wenn du alle Einheiten dieser Woche gemacht hast, folgt ein kurzer Check-in für deinen Coach.'}</p>
     ${w.blockOpen ? '<button class="btn ghost" onclick="openForm(\'Block\')">Blockfeedback geben</button>' : ''}</div>
-    <p class="legal"><a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></p></main>
+    <p class="legal"><a href="anleitung.html" target="_blank" rel="noopener">Anleitung</a></p></main>
     <div class="bar"><div class="wrap"><div class="pg"><span id="prog"></span><i><b id="fill"></b></i></div><button class="btn red" id="savebtn" onclick="saveDay()">Speichern</button></div></div>`;
   return h;
 }
@@ -479,6 +492,7 @@ function toUniform(b) {
 }
 // Ist-Text aus den Feldern: "100*5/5/5" oder bei unterschiedlichen Gewichten "30*10 20*10 25*10"
 function readIst(el) {
+  if (el.classList.contains('omitted')) return OMIT;
   if (el.querySelector('.sets')) return [...el.querySelectorAll('.srow')].map(r => { const w = r.querySelector('.sw').value.trim().replace(',', '.'), n = r.querySelector('.sr').value.trim(); return w && n ? w + '*' + n : ''; }).filter(Boolean).join(' ');
   const wt = el.querySelector('.w').value.trim().replace(',', '.'), rs = [...el.querySelectorAll('.r')].map(i => i.value.trim()).filter(Boolean);
   return wt && rs.length ? wt + '*' + rs.join('/') : '';
@@ -492,7 +506,7 @@ function exView(e) {
   cells.push(`<div><b>${esc(e.sets)} × ${esc(e.reps)}</b><span>Sätze × Wdh</span></div>`);
   if (e.rpe !== '' && e.rpe !== null) cells.push(`<div><b>${esc(e.rpe)}</b><span>Soll-RPE</span></div>`);
   const links = (e.links || []).filter(l => /^https:\/\//i.test(l.u));
-  return `<article class="ex ${MAIN.test(String(e.kat).trim()) ? 'main' : ''}" data-row="${e.row}">
+  return `<article class="ex ${omitted(e) ? 'omitted' : ''} ${MAIN.test(String(e.kat).trim()) ? 'main' : ''}" data-row="${e.row}">
     <div class="ex-h"><div>${e.kat ? `<span class="kat">${esc(e.kat)}</span>` : ''}<h3>${esc(e.name)}</h3></div><span class="tick" aria-hidden="true">${IC.ok}</span></div>
     <div class="slab">${cells.join('')}</div>
     <div class="body">
@@ -500,9 +514,10 @@ function exView(e) {
       ${ang ? `<div class="cam">${IC.cam}<span>Bitte filmen: ${esc(ang)}</span></div>` : ''}
       ${links.length ? `<div class="links">${links.map(l => `<a class="lnk" href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)} ${IC.ext}</a>`).join('')}</div>` : ''}
       <div class="in">
-        <div class="fw">${fieldsHtml(e, parseIst(e.ist))}</div>
-        <span class="lbl">Ist-RPE des letzten Satzes</span>${chips('irpe', e.irpe, e.rpe)}<p class="hinttxt" hidden>Über dem Soll-RPE</p>
-        <input class="note" placeholder="Notiz zur Übung" aria-label="Notiz zur Übung" value="${esc(e.note)}" oninput="S.dirty=true">
+        ${omitted(e) ? `<div class="omit"><span>Übung ausgelassen</span><button type="button" onclick="omitEx(this,false)">Rückgängig</button></div>` : `<div class="fw">${fieldsHtml(e, parseIst(e.ist))}</div>
+        <span class="lbl">Ist-RPE des letzten Satzes</span>${chips('irpe', e.irpe, e.rpe)}<p class="hinttxt" hidden>Über dem Soll-RPE</p>`}
+        <input class="note" placeholder="Notiz zur Übung" aria-label="Notiz zur Übung" value="${esc(noteTxt(S.w.days[S.day], e))}" oninput="S.dirty=true">
+        ${omitted(e) ? '' : `<button type="button" class="lnkbtn omitbtn" onclick="omitEx(this,true)">Übung auslassen</button>`}
       </div></div></article>`;
 }
 function mark() {
@@ -515,11 +530,28 @@ function mark() {
   if (p) p.textContent = `${n} von ${cards.length} Übungen eingetragen`;
   if (f) f.style.width = (cards.length ? n / cards.length * 100 : 0) + '%';
 }
+function omitEx(b, on) {
+  const el = b.closest('.ex'), d = S.w.days[S.day], e = d.ex.find(x => Number(x.row) === Number(el.dataset.row));
+  if (on && readIst(el) !== '' && !confirm('Die eingetragenen Werte dieser Übung gehen dabei verloren. Trotzdem auslassen?')) return;
+  const nt = el.querySelector('.note').value.trim();
+  e.note = e === d.ex[0] && skipped(d) ? SKIP + (nt ? ' | ' + nt : '') : nt;
+  e.ist = on ? OMIT : ''; e.irpe = '';
+  el.outerHTML = exView(e); S.dirty = true; mark();
+}
+async function skipDay(on) {
+  const d = S.w.days[S.day];
+  if (on && !confirm('Diese Einheit auslassen? Dein Coach sieht dann, dass du sie nicht gemacht hast. Bereits eingetragene Werte bleiben erhalten.')) return;
+  const keep = String(d.ex[0].note || '').replace(SKIP, '').replace(/^\s*\|\s*/, '');
+  const el0 = document.querySelector(`.ex[data-row="${d.ex[0].row}"] .note`); if (el0) el0.value = keep;   // Notiz ohne Marker; saveDay setzt ihn je nach Zustand
+  d.ex[0].note = on ? SKIP + (keep ? ' | ' + keep : '') : keep;
+  await saveDay(); render(); scrollTo(0, 0);
+}
 async function saveDay() {
   const d = S.w.days[S.day], entries = [], btn = $('#savebtn');
   document.querySelectorAll('.ex').forEach(el => {
     const r = el.querySelector('[data-k=irpe] .on');
-    entries.push({ row: Number(el.dataset.row), ist: readIst(el), irpe: r ? r.dataset.v : '', note: el.querySelector('.note').value });
+    const row = Number(el.dataset.row), nt = el.querySelector('.note').value.trim();
+    entries.push({ row, ist: readIst(el), irpe: r ? r.dataset.v : '', note: row === d.ex[0].row && skipped(d) ? SKIP + (nt ? ' | ' + nt : '') : nt });
   });
   const f = document.querySelector('#form .on'), s = document.querySelector('[data-k=sess] .on');
   const payload = { week: S.w.week, entries, days: [{ formRow: d.ex[0].row, form: f ? f.dataset.v : '', hdrRow: d.hdrRow, sess: s ? s.dataset.v : '' }] };
@@ -527,7 +559,7 @@ async function saveDay() {
   // Erst lokal übernehmen, dann senden. Ohne Netz bleibt der Eintrag in der Warteschlange.
   d.ex.forEach(e => { const en = entries.find(x => x.row === Number(e.row)); if (en) { e.ist = en.ist; e.irpe = en.irpe; e.note = en.note; } });
   d.ex[0].form = f ? f.dataset.v : d.ex[0].form; d.sess = s ? s.dataset.v : d.sess; S.dirty = false;
-  cacheWeek(); { const dz = $('.days'); if (dz) dz.innerHTML = tabsHtml(); }
+  cacheWeek(); { const dz = $('.days'); if (dz) dz.innerHTML = tabsHtml(); const dk = $('#dayok'); if (dk) dk.innerHTML = dayBanner(S.w.days[S.day]); }
   if (!enqueue('w' + S.w.week + ':' + d.hdrRow, payload)) {          // Gerätespeicher nicht nutzbar: direkt senden wie bisher
     try { await api('save', payload, 15000); toast('Gespeichert'); } catch (e) { toast(e.net ? 'Keine Verbindung. Bitte später erneut speichern.' : e.message); }
   } else {

@@ -162,6 +162,7 @@ main.busy{opacity:.45;pointer-events:none;transition:opacity .15s}
 .login .offl{margin:0 0 20px;color:var(--mist);font-size:15px}
 .login .btn.out{background:none;border:1px solid #4A515A;color:var(--mist);margin-top:10px}
 .dayok{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:12px 14px;border:1px solid var(--green);background:rgba(46,125,79,.16);border-radius:14px;color:#DFF5E8;animation:pop .35s ease-out}.dayok.skip{border-color:#9A7B1E;background:rgba(242,194,0,.12);color:#F6E6A6}.dayok.skip .big{background:#9A7B1E}.dayok .undo{margin-left:auto;background:none;border:1px solid currentColor;color:inherit;border-radius:999px;padding:6px 12px;font-size:13px}.skipbtn{display:block;margin:14px auto 0;background:none;border:1px solid #4A515A;color:var(--mist);border-radius:999px;padding:9px 16px;font-size:14px}.days button .ck.sk{background:#9A7B1E}
+.vid{margin-top:12px;display:flex;align-items:center;flex-wrap:wrap;gap:10px}.vbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid #4A515A;border-radius:999px;padding:8px 14px;font-size:14px;color:#E8EBEE;cursor:pointer}.vbtn.busy{opacity:.5;pointer-events:none}.vst{font-size:13px;color:#7FD6A0}.vst.err{color:#FF8A8A}.vbar{flex:1 1 100%;height:6px;border-radius:3px;background:#2B3138;overflow:hidden}.vbar b{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
 .omit{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px dashed #9A7B1E;border-radius:12px;color:#F6E6A6;margin-bottom:10px}.omit button{background:none;border:1px solid currentColor;color:inherit;border-radius:999px;padding:6px 12px;font-size:13px}.omitbtn{margin-top:12px;color:var(--mist)!important}.ex.omitted .slab{opacity:.55}.ex.omitted .tick{background:#9A7B1E;border-color:#9A7B1E;color:#fff}
 .dayok .big{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--green);color:#fff}.dayok b{display:block;font-size:16px}.dayok span{font-size:13px;opacity:.85}@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){.dayok{animation:none}}
 .days button .ck{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--green);color:#fff;margin-right:6px;vertical-align:-3px}
@@ -208,7 +209,7 @@ body{color:#E8EBEE}
 <body>
 <div id="app"></div>
 <script>
-const API = 'https://script.google.com/macros/s/AKfycbzHLQLuhDVdpcqKOTpofkTchJtEfiYhoPCOBTHM8cE6Ne4hore2KqphkGLP0CafxsqB/exec';   // URL der Apps-Script-Web-App (endet auf /exec)
+const API = 'https://script.google.com/macros/s/AKfycbxHF4FYwnJl45KQn9WuHAGdZ-0EPD-sYFl0U1mmYVu2O9r422X46d7GrPlhtbDw01iR/exec';   // URL der Apps-Script-Web-App (endet auf /exec)
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
@@ -399,7 +400,7 @@ function render() {
 function consentView() {
   return `<div class="login consent"><div class="box"><img class="l" src="icons/logo.png" alt="">
     <h1>Bevor du startest</h1>
-    <p>Hallo ${esc(S.w.name)}. In dieser App trägst du Trainingsdaten und wöchentliche Check-ins ein, die dein Coach sieht. Dazu gehören auch Gesundheitsdaten, zum Beispiel Schmerzen, Bewegungseinschränkungen und Körpergewicht.</p>
+    <p>Hallo ${esc(S.w.name)}. In dieser App trägst du Trainingsdaten und wöchentliche Check-ins ein, die dein Coach sieht. Dazu gehören auch Gesundheitsdaten, zum Beispiel Schmerzen, Bewegungseinschränkungen und Körpergewicht. Videos, die du hochlädst, sieht ebenfalls nur dein Coach.</p>
     <p><a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung lesen</a></p>
     <label class="chk"><input type="checkbox" id="c1" onchange="consentUpd()"><span>Ich habe die Datenschutzerklärung gelesen.</span></label>
     <label class="chk"><input type="checkbox" id="c2" onchange="consentUpd()"><span>Ich willige ausdrücklich ein, dass mein Coach meine Gesundheitsdaten (z. B. Schmerzen, Bewegungseinschränkungen, Körpergewicht, Regeneration) zur Trainingsplanung verarbeitet. Ich kann das jederzeit widerrufen.</span></label>
@@ -520,7 +521,8 @@ function exView(e) {
         ${omitted(e) ? `<div class="omit"><span>Übung ausgelassen</span><button type="button" onclick="omitEx(this,false)">Rückgängig</button></div>` : `<div class="fw">${fieldsHtml(e, parseIst(e.ist))}</div>
         <span class="lbl">Ist-RPE des letzten Satzes</span>${chips('irpe', e.irpe, e.rpe)}<p class="hinttxt" hidden>Über dem Soll-RPE</p>`}
         <input class="note" placeholder="Notiz zur Übung" aria-label="Notiz zur Übung" value="${esc(noteTxt(S.w.days[S.day], e))}" oninput="S.dirty=true">
-        ${omitted(e) ? '' : `<button type="button" class="lnkbtn omitbtn" onclick="omitEx(this,true)">Übung auslassen</button>`}
+        ${omitted(e) ? '' : `${ang ? `<div class="vid"><label class="vbtn">${IC.cam}<span>Video hochladen</span><input type="file" accept="video/*" hidden onchange="pickVideo(this)"></label><span class="vst">${e.vids ? '✓ ' + e.vids + (e.vids === 1 ? ' Video hochgeladen' : ' Videos hochgeladen') : ''}</span><div class="vbar" hidden><b></b></div></div>` : ''}
+        <button type="button" class="lnkbtn omitbtn" onclick="omitEx(this,true)">Übung auslassen</button>`}
       </div></div></article>`;
 }
 function mark() {
@@ -540,6 +542,43 @@ function omitEx(b, on) {
   e.note = e === d.ex[0] && skipped(d) ? SKIP + (nt ? ' | ' + nt : '') : nt;
   e.ist = on ? OMIT : ''; e.irpe = '';
   el.outerHTML = exView(e); S.dirty = true; mark();
+}
+// ---------- Video hochladen (Stück für Stück über das Apps Script nach Google Drive) ----------
+const VMAX = 150 * 1048576, sleep = ms => new Promise(r => setTimeout(r, ms));
+const b64 = blob => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(',')[1] || ''); f.onerror = () => rej(new Error('Datei nicht lesbar.')); f.readAsDataURL(blob); });
+let upBusy = 0; addEventListener('beforeunload', ev => { if (upBusy) { ev.preventDefault(); ev.returnValue = ''; } });
+function pickVideo(inp) {
+  const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+  if (f.size > VMAX) return toast('Das Video ist zu groß (maximal ' + Math.round(VMAX / 1048576) + ' MB). Bitte kürzer oder in geringerer Qualität filmen.');
+  if (f.type && !/^video\//.test(f.type)) return toast('Das ist keine Videodatei.');
+  if (navigator.onLine === false) return toast('Zum Hochladen brauchst du eine Internetverbindung.');
+  uploadVideo(inp.closest('.ex'), f);
+}
+async function uploadVideo(el, f) {
+  const e = exOf(el), st = el.querySelector('.vst'), bar = el.querySelector('.vbar'), lab = el.querySelector('.vbtn'), fill = bar.firstElementChild, week = S.w.week;
+  const show = (t, err) => { st.textContent = t; st.classList.toggle('err', !!err); };
+  lab.classList.add('busy'); bar.hidden = false; fill.style.width = '0'; show('Wird hochgeladen … 0 %'); upBusy++;
+  try {
+    const init = await api('vinit', { week, row: e.row, name: f.name, mime: f.type, size: f.size }, 30000);
+    let pos = 0, cnt = 0;
+    while (pos < f.size) {
+      const end = Math.min(pos + init.chunk, f.size), data = await b64(f.slice(pos, end)); let r;
+      for (let t = 0; ; t++) {
+        try { r = await api('vchunk', { id: init.id, start: pos, data }, 90000); break; }
+        catch (err) {
+          if (t >= 4 || (!err.net && !/unterbrochen/.test(err.message))) throw err;
+          show('Verbindung schwach, neuer Versuch …'); await sleep(1500 * (t + 1));
+          const s2 = await api('vstatus', { id: init.id }, 20000).catch(() => null);
+          if (s2 && s2.next >= end) { r = { done: end >= f.size, next: end }; break; }
+        }
+      }
+      pos = end; const pc = Math.round(pos / f.size * 100); fill.style.width = pc + '%'; show('Wird hochgeladen … ' + pc + ' %');
+      if (r.done) cnt = r.count || 0;
+    }
+    e.vids = cnt || (e.vids || 0) + 1;
+    show('✓ ' + e.vids + (e.vids === 1 ? ' Video hochgeladen' : ' Videos hochgeladen')); cacheWeek();
+  } catch (err) { show('Upload fehlgeschlagen: ' + err.message + ' Bitte nochmal versuchen.', true); }
+  finally { upBusy--; lab.classList.remove('busy'); setTimeout(() => { bar.hidden = true; }, 600); }
 }
 async function skipDay(on) {
   const d = S.w.days[S.day];

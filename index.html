@@ -43,6 +43,7 @@ svg{display:block;flex:none}
 .hero{background:var(--ink);color:#fff;padding:6px 0 18px}
 .hero .who{margin:0;color:var(--mist);font-size:14px}
 .hero h1{margin:2px 0 6px;font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.5px}
+.hero .info{display:grid;gap:6px;margin:0 0 16px;padding:10px 12px;border-radius:8px;background:var(--slate);font-size:14px}.hero .info div{display:flex;justify-content:space-between;gap:12px}.hero .info span{color:var(--mist);white-space:nowrap}.hero .info b{font-weight:600;text-align:right}
 .hero .sub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 16px;color:var(--mist);font-size:14px}
 .pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
 .pill.gold{background:var(--gold);color:var(--ink)}.pill.green{background:var(--green);color:#fff}
@@ -320,7 +321,8 @@ async function prefetch() {
   if (S.pf) return; S.pf = true; const code = S.code;
   try {
     const cur = S.w.current || S.w.week;
-    for (const n of [cur, cur + 1, cur - 1]) {
+    const order = [cur, cur + 1, cur - 1]; for (let k = 1; k <= (S.w.weeks || 7); k++) if (!order.includes(k)) order.push(k);
+    for (const n of order) {
       if (n < 1 || n > (S.w.weeks || 7) || n === S.w.week) continue;
       const c = readCache(n); if (c && Date.now() - c.t < 6 * 3600e3) continue;
       const w = await api('week', { week: n }, 15000);
@@ -346,9 +348,40 @@ async function login() {
 }
 const savePos = () => { if (S.w && S.w.days) LS.set(kk('pos'), { week: S.w.week, day: S.day, cur: S.w.current }); };
 // resume: beim Start dort weitermachen, wo die App geschlossen wurde (Woche und Tag)
+const PHASEN = { GPP: 'Allgemeine Vorbereitung', HYP: 'Hypertrophie / Volumen', SPP: 'Spezielle Vorbereitung / Kraft', 'EQ-ADAPT': 'EQ: Gear-Einstieg', 'EQ-STR': 'EQ: Gear-Kraftaufbau', 'EQ-PEAK': 'EQ: Peaking im Wettkampf-Gear', PEAK: 'Wettkampfvorbereitung', TAPER: 'Tapering', MEET: 'Wettkampfwoche', D: 'Deload', OFF: 'Übergang / Off-Season' };
+// Phase, nächster Wettkampf, Total: nur anzeigen, was im Sheet (Tab "Start") wirklich steht
+function infoHtml(i) {
+  if (!i) return '';
+  const rows = [];
+  if (i.phase) rows.push(['Phase', esc(i.phase) + (PHASEN[i.phase.toUpperCase()] ? ' · ' + esc(PHASEN[i.phase.toUpperCase()]) : '')]);
+  if (i.comp) rows.push(['Wettkampf', esc(i.comp) + (typeof i.days === 'number' ? ' · ' + (i.days === 0 ? 'heute' : i.days === 1 ? 'morgen' : 'in ' + i.days + ' Tagen') : '')]);
+  if (i.total || i.goal) rows.push(['Total', (i.total ? esc(i.total) + ' kg' : '–') + (i.goal ? ' · Ziel ' + esc(i.goal) + ' kg' : '')]);
+  return rows.length ? `<div class="info">${rows.map(r => `<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>` : '';
+}
 async function loadWeek(week, resume) {
   const last = LS.get(kk('last'), 0), pos = resume && !week ? LS.get(kk('pos'), null) : null, target = week || (pos && pos.week) || undefined;
   let w, t = Date.now(), cached = false;
+  const nav = S.nav = (S.nav || 0) + 1;
+  const early = (week || resume) ? readCache(target || last) : null;   // gespeicherte Woche sofort zeigen (Öffnen, Wochenwechsel), im Hintergrund aktualisieren
+  if (early && early.w && early.w.days && !early.w.consentNeeded) {
+    S.w = early.w; S.t = early.t; applyQueue(S.w);
+    const i0 = S.w.days.findIndex(d => !skipped(d) && d.ex.some(e => !String(e.ist).trim()));
+    S.day = pos && S.w.week === pos.week && pos.day >= 0 && pos.day < S.w.days.length ? pos.day : i0 < 0 ? 0 : i0;
+    S.view = 'plan'; S.dirty = false; render(); scrollTo(0, 0);
+    S.bg = true;
+    try { w = await api('week', { week: target }, 25000); }
+    catch (e) { S.bg = false; if (!e.net) throw e; return; }   // ohne Internet bleibt die gespeicherte Woche stehen
+    S.bg = false;
+    if (S.nav !== nav) { if (!w.consentNeeded) LS.set(kk('w' + w.week), { t: Date.now(), w }); return; }   // inzwischen woanders hin navigiert
+    if (w.consentNeeded || (pos && w.current !== pos.cur)) return loadWeek();
+    const editing = S.dirty || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+    S.t = Date.now(); const keepDay = S.day;
+    if (editing) { LS.set(kk('w' + w.week), { t: S.t, w: w }); return; }   // nicht mitten in der Eingabe neu zeichnen
+    S.w = w; applyQueue(S.w); cacheWeek(); LS.set(kk('last'), S.w.week);
+    S.day = Math.min(keepDay, S.w.days.length - 1); render();
+    if (queue().length) sync(); prefetch();
+    return;
+  }
   try { w = await api('week', { week: target }, readCache(target || last) ? 8000 : 25000); }
   catch (e) {
     const c = e.net ? readCache(target || last) : null;
@@ -376,7 +409,8 @@ function render() {
   const a = $('#app');
   if (!S.code || !S.w) {
     if (S.code && S.loadErr) { a.innerHTML = offlineView(); return; }
-    a.innerHTML = `<div class="login"><div class="box"><img class="l" src="icons/logo.png" alt=""><img class="w" src="icons/wordmark-white.png" alt="Coaching">
+    a.innerHTML = S.code ? `<div class="login"><div class="box"><img class="l" src="icons/logo.png" alt=""><img class="w" src="icons/wordmark-white.png" alt="Coaching"><p class="hintt" style="margin-top:22px">Lädt …</p></div></div>` :
+      `<div class="login"><div class="box"><img class="l" src="icons/logo.png" alt=""><img class="w" src="icons/wordmark-white.png" alt="Coaching">
       <input id="code" placeholder="Zugangscode" aria-label="Zugangscode" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')login()">
       <div class="err" id="err" role="alert"></div><button class="btn" onclick="login()">Anmelden</button>
       <p class="hintt">Den Zugangscode bekommst du von deinem Coach.<br><a href="anleitung.html" target="_blank" rel="noopener">Anleitung</a></p></div></div>`;
@@ -429,6 +463,7 @@ function planView() {
   const w = S.w, d = w.days[S.day];
   let h = `<section class="hero"><div class="wrap"><p class="who">Hallo ${esc(w.name)}</p><h1>Woche ${w.week} von ${w.weeks || 7}</h1>
     <p class="sub">${w.start ? 'ab ' + esc(w.start) : ''}${w.week === w.current && !w.finished ? '<span class="pill gold">aktuelle Woche</span>' : ''}${w.done ? `<span class="pill green">${IC.ok} abgeschlossen</span>` : ''}</p>
+    ${infoHtml(w.info)}
     <div class="wk" style="grid-template-columns:repeat(${w.weeks || 7},1fr)">${Array.from({ length: w.weeks || 7 }, (_, i) => i + 1).map(n => `<button class="${n === w.week ? 'on' : ''} ${n === w.current ? 'cur' : ''}" aria-label="Woche ${n}" onclick="go(${n})">${n}</button>`).join('')}</div></div></section><main>`;
   if (!w.days.length) return h + '<div class="empty" style="margin-top:16px">In dieser Woche ist noch nichts geplant.</div></main>';
   h += '<div class="days">' + tabsHtml() + '</div>';
@@ -605,8 +640,12 @@ async function saveDay() {
   if (!enqueue('w' + S.w.week + ':' + d.hdrRow, payload)) {          // Gerätespeicher nicht nutzbar: direkt senden wie bisher
     try { await api('save', payload, 15000); toast('Gespeichert'); } catch (e) { toast(e.net ? 'Keine Verbindung. Bitte später erneut speichern.' : e.message); }
   } else {
-    const err = await sync(), open = queue().some(i => i.k === 'w' + S.w.week + ':' + d.hdrRow);
-    toast(!open ? 'Gespeichert' : err && !S.offline ? 'Nicht gespeichert: ' + err + ' Wir versuchen es erneut.' : S.offline ? 'Offline gespeichert. Wird gesendet, sobald du Netz hast.' : 'Gespeichert. Wird gleich gesendet.');
+    const key = 'w' + S.w.week + ':' + d.hdrRow;
+    toast(S.offline ? 'Offline gespeichert. Wird gesendet, sobald du Netz hast.' : 'Gespeichert');
+    sync().then(err => {                                          // Senden läuft im Hintergrund, die App bleibt sofort bedienbar
+      if (!queue().some(i => i.k === key)) return;
+      toast(err && !S.offline ? 'Nicht gespeichert: ' + err + ' Wir versuchen es erneut.' : S.offline ? 'Offline gespeichert. Wird gesendet, sobald du Netz hast.' : 'Gespeichert. Wird gleich gesendet.');
+    });
   }
   btn.disabled = false; btn.textContent = 'Speichern'; updateNet();
 }
